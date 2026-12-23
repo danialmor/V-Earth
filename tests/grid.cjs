@@ -1,0 +1,17 @@
+const fs = require('node:fs'), vm = require('node:vm'), a = require('node:assert/strict'), path = require('node:path');
+const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+const src = html.match(/<script id="gridGeometry">([\s\S]*?)<\/script>/)[1];
+const g = vm.runInNewContext(src+';GridGeo');
+const o={poleLat:90,poleLon:0,rotation:0,step:15,a:true,b:true,equator:false,mode:'graticule'};
+let p=g.generate(o);
+a.equal(p.length,23);
+a.equal(p.filter(x=>x.family==='a').length,12);
+a.equal(p.filter(x=>x.family==='b').length,11);
+let eq=p.find(x=>x.family==='b'&&x.angle===0);
+a.ok(eq.points.every(p=>Math.abs(p[0])<1e-8));
+p=g.generate({...o,mode:'crossed'});
+a.equal(p.length,23);
+a.ok(p.filter(x=>x.family==='a').every(x=>x.points.some(p=>p[0]>89.999)));
+a.ok(p.filter(x=>x.family==='b').every(x=>x.points.some(p=>Math.abs(p[0])<1e-8&&Math.abs(p[1]-90)<1e-8)));
+a.equal(g.generate({...o,a:false,b:false,equator:true}).length,1);
+console.log('PASS: 8 global grid assertions.');
