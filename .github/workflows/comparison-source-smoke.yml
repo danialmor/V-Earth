@@ -1,0 +1,33 @@
+name: Comparison source smoke
+on:
+  push:
+    branches:
+      - feature/country-biodiversity-0536
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-source-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check comparison source JSON and mineral metadata
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, urllib.request, concurrent.futures
+          urls=['https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.CD?date=2025&format=json&source=2&per_page=400','https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MINR.RT.ZS?date=2021&format=json&source=2&per_page=400','https://api.worldbank.org/v2/country/all/indicator/EN.BIR.THRD.NO?date=2022&format=json&source=2&per_page=400','https://api.gbif.org/v1/occurrence/search?limit=0&facet=country&facetLimit=300&taxonKey=1&license=CC0_1_0&license=CC_BY_4_0','https://api.gbif.org/v1/occurrence/search?limit=0&facet=country&facetLimit=300&taxonKey=6&license=CC0_1_0&license=CC_BY_4_0','https://www.sciencebase.gov/catalog/item/69837e43b66b01367d7ec7c7?format=json','https://www.sciencebase.gov/catalog/items?parentId=69837e43b66b01367d7ec7c7&format=json','https://raw.githubusercontent.com/factbook/factbook.json/144d6977b2b01ac1cbd220de754c0a005616760b/middle-east/ir.json','https://wits.worldbank.org/API/V1/SDMX/V21/datasource/tradestats-trade/reporter/irn/year/2023/partner/all/indicator/MPRT-PRTNR-SHR?format=JSON','https://wits.worldbank.org/API/V1/SDMX/V21/datasource/tradestats-trade/reporter/irn/year/2023/partner/all/indicator/XPRT-PRTNR-SHR?format=JSON']
+          def check(url):
+              try:
+                  req=urllib.request.Request(url,headers={'User-Agent':'V-Earth-source-smoke/0.5.37','Origin':'https://danialmor.github.io'})
+                  with urllib.request.urlopen(req,timeout=22) as r:
+                      d=json.load(r)
+                      print('HTTP',r.status,'CORS',r.headers.get('Access-Control-Allow-Origin'),url)
+                      if 'worldbank.org/v2' in url: print('WDI',d[0],str([x for x in d[1] or [] if x.get('country',{}).get('id') in ('IR','BR','US')])[:1800])
+                      elif 'gbif' in url: print('GBIF',d['count'],len(d['facets'][0]['counts']),d['facets'][0]['counts'][:4])
+                      elif 'sciencebase' in url: print('SCIENCEBASE',str(d.get('files',[]))[:3500],str(d.get('items',[]))[:5000],d.get('title'),d.get('hasChildren'))
+                      elif 'githubusercontent' in url: print('CIA',str(d.get('Economy',{}).get('Exports - partners'))[:1000])
+                      elif 'wits.' in url: print('WITS',str(d)[:3800])
+              except Exception as e: print('ERROR',url,str(e))
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:list(pool.map(check,urls))
+          PY
