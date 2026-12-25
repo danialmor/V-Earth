@@ -45,3 +45,30 @@ jobs:
           wd=fetch('https://api.worldbank.org/v2/country/IR/indicator/AG.LND.FRST.ZS',{'format':'json','per_page':5,'date':'2015:2026','mrv':5})
           print('FOREST',[(x.get('date'),x.get('value')) for x in wd[1] if x.get('value') is not None][:2])
           PY
+      - name: Check public trade and financial APIs
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, urllib.parse, urllib.request
+          def f(url,params=None):
+              url+=('?' + urllib.parse.urlencode(params,doseq=True) if params else '')
+              try:
+                  req=urllib.request.Request(url,headers={'User-Agent':'V-Earth-source-smoke/0.5.36','Origin':'https://danialmor.github.io'})
+                  with urllib.request.urlopen(req,timeout=18) as r:
+                      d=json.load(r)
+                      print('HTTP',r.status,'CORS',r.headers.get('Access-Control-Allow-Origin'),url)
+                      return d
+              except Exception as e:
+                  print('ERR',url,str(e));return None
+          for iso in ('IRN','BRA'):
+              for code in ('NE.EXP.GNFS.CD','NE.IMP.GNFS.CD','GC.REV.XGRT.CN','GC.XPN.TOTL.CN','GC.REV.XGRT.GD.ZS','GC.XPN.TOTL.GD.ZS'):
+                  d=f('https://api.worldbank.org/v2/country/'+iso+'/indicator/'+code,{'format':'json','source':2,'date':'2017:2025','per_page':20})
+                  if d and len(d)>1: print(iso,code,[(x.get('date'),x.get('value'),x.get('countryiso3code')) for x in d[1] or [] if x.get('value') is not None][:2])
+          for url in ('https://comtradeapi.un.org/files/v1/app/reference/Reporters.json','https://comtradeapi.un.org/files/v1/app/reference/partnerAreas.json','https://comtradeapi.un.org/files/v1/app/reference/PartnerAreas.json'):
+              d=f(url)
+              if d: print('REF',str(d)[:700],str([x for x in d.get('results',[]) if 'Iran' in str(x)])[:500])
+          for reporter in (364,76):
+              for flow in ('X','M'):
+                  d=f('https://comtradeapi.un.org/public/v1/preview/C/A/HS',{'reporterCode':reporter,'period':2025,'cmdCode':'TOTAL','flowCode':flow,'partner2Code':0,'customsCode':'C00','motCode':0,'maxRecords':500})
+                  if d: print('TRADE',reporter,flow,d.get('count'),str([{k:x.get(k) for k in ('period','reporterCode','reporterISO','flowCode','partnerCode','partnerISO','partnerDesc','partner2Code','customsCode','motCode','cmdCode','primaryValue')} for x in d.get('data',[])[:3]])[:2000])
+          PY
