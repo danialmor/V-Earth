@@ -1,8 +1,5 @@
 name: Relations source smoke
 on:
-  push:
-    branches:
-      - feature/country-biodiversity-0536
   workflow_dispatch:
 permissions:
   contents: read
