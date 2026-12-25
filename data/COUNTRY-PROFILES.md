@@ -7,3 +7,7 @@ Current officeholder/office and form-of-government claims: [Wikidata](https://ww
 Current available statistical observations: [World Bank World Development Indicators](https://data.worldbank.org/) (CC BY 4.0 unless otherwise stated), queried on demand; individual indicator link and observation year displayed. Data revisions and reporting lags are normal. Oil rents as % GDP are not equivalent to oil exports or government revenue shares.
 
 The country directory is separately attributed [here](README.md) (CSC ODbL). No user profile, favorite, or personal account persistence is added.
+
+The compiled profile index includes CSC-derived ISO3, region, currency and Wikidata entity identifiers, covered by the [ODbL 1.0](LICENSE-ODbL.txt). The complete compiled database is available as five downloadable JSON parts ([0](country-profiles-0.json), [1](country-profiles-1.json), [2](country-profiles-2.json), [3](country-profiles-3.json), [4](country-profiles-4.json)) under ODbL 1.0; the original US government public-domain fields retain their original status. [Full source notices](SOURCES.txt).
+
+Population Density map: [NASA SEDAC GPWv4.11](https://doi.org/10.7927/H4F47M65), CIESIN–Columbia University, 2020 UN-adjusted modelled persons per km², via [NASA GIBS](https://worldview.earthdata.nasa.gov/?l=GPW_Population_Density_2020); [official colour legend](https://gibs.earthdata.nasa.gov/colormaps/v1.3/output/GPW_Population_Density_2020.html). 2020 model, not live population movements; zoom-limited display imagery.
