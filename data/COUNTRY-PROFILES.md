@@ -1,0 +1,9 @@
+# Country Info sources
+
+Historical context: [CIA World Factbook public-domain archive mirror](https://github.com/factbook/factbook.json/tree/144d6977b2b01ac1cbd220de754c0a005616760b) (the live CIA World Factbook was retired in February 2026; individual figures retain their original reference dates). Selected government, demographic, economy, geography and energy fields are extracted from 194 country profiles; each record includes its source path and Git blob SHA. Individual data can be out of date and are not represented as current officeholders. State of Palestine: [UN observer status](https://www.un.org/en/about-us/non-member-states), and separate archived [West Bank](https://github.com/factbook/factbook.json/blob/144d6977b2b01ac1cbd220de754c0a005616760b/middle-east/we.json) and [Gaza Strip](https://github.com/factbook/factbook.json/blob/144d6977b2b01ac1cbd220de754c0a005616760b/middle-east/gz.json) context; no unified values are inferred.
+
+Current officeholder/office and form-of-government claims: [Wikidata](https://www.wikidata.org/) (CC0), queried on demand via [Wikibase API](https://www.mediawiki.org/wiki/Wikibase/API); community-maintained current data can be incomplete or disputed and are not an official appointment register. Active dated/preferred statements displayed with retrieval timestamp and source link; missing/conflicting data disclosed.
+
+Current available statistical observations: [World Bank World Development Indicators](https://data.worldbank.org/) (CC BY 4.0 unless otherwise stated), queried on demand; individual indicator link and observation year displayed. Data revisions and reporting lags are normal. Oil rents as % GDP are not equivalent to oil exports or government revenue shares.
+
+The country directory is separately attributed [here](README.md) (CSC ODbL). No user profile, favorite, or personal account persistence is added.
