@@ -4,7 +4,8 @@ const root=process.cwd();
 const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://127.0.0.1');const f=path.join(root,u.pathname==='/'?'index.html':u.pathname);if(!f.startsWith(root)||!fs.existsSync(f)){res.writeHead(404);res.end();return}const ext=path.extname(f);res.setHeader('content-type',ext==='.js'?'application/javascript':ext==='.html'?'text/html':ext==='.svg'?'image/svg+xml':'application/octet-stream');fs.createReadStream(f).pipe(res)});
 const fixture='<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="1024"><rect width="2048" height="1024" fill="#b9b9b9"/></svg>';
 async function run(engine,label){
- const browser=await engine.launch({headless:true,args:label==='Chromium'?['--no-sandbox']:[]});
+ const executable=label==='Chromium'?['/usr/bin/google-chrome','/usr/bin/chromium'].find(f=>fs.existsSync(f)):undefined;
+ const browser=await engine.launch({headless:true,args:label==='Chromium'?['--no-sandbox']:[],...(executable?{executablePath:executable}:{})});
  try{const ctx=await browser.newContext({viewport:{width:1536,height:1152},deviceScaleFactor:2,hasTouch:true});
  await ctx.route('https://**/*',route=>{if(/assets\.science\.nasa\.gov.*(lroc_color_2k|mars_cyl_topo2)\.jpg/.test(route.request().url()))return route.fulfill({status:200,contentType:'image/svg+xml',headers:{'access-control-allow-origin':'*'},body:fixture});return route.abort()});
  const page=await ctx.newPage();await page.goto('http://127.0.0.1:'+server.address().port+'/');await page.waitForFunction(()=>window.VertexPlanetary!=null);
@@ -20,7 +21,7 @@ async function run(engine,label){
  await page.waitForFunction(()=>document.querySelector('#planetaryCoordinates').textContent.includes('1.77×'));a=await read();assert(a.outside.every(v=>v>80));console.log(label,'pinch zoom',a);
  await page.locator('#planetaryReset').click();await page.waitForFunction(()=>document.querySelector('#planetaryCoordinates').textContent.includes('1.00×'));a=await read();assert(a.outside.every(v=>v<20));
  await page.setViewportSize({width:1180,height:760});await page.waitForTimeout(300);a=await read();assert(Math.abs(a.aspect-a.css)<.012);assert(a.outside.every(v=>v<20));
- await page.locator('#bodySelector').selectOption('mars');await page.waitForFunction(()=>document.querySelector('#planetaryTitle').textContent.includes('Mars')&&!document.querySelector('#planetaryCanvas').hidden);assert.match(await page.locator('#planetaryCoordinates').innerText(),/Texture center/);
+ await page.locator('#bodySelector').selectOption('mars');await page.waitForFunction(()=>document.querySelector('#planetaryTitle').textContent.includes('Mars')&&!document.querySelector('#planetaryCanvas').hidden&&document.querySelector('#planetaryCoordinates').textContent.includes('Texture center'));assert.match(await page.locator('#planetaryCoordinates').innerText(),/Texture center/);
  await page.locator('#bodySelector').selectOption('earth');assert(!(await page.locator('#planetaryDialog').isVisible()));assert(!(await page.locator('#planetaryPanel').isVisible()));assert(!(await page.locator('#gridPanelToggle').isDisabled()));
  const restored=await page.evaluate(()=>({panel:document.querySelector('.panel-tabs button[aria-expanded=true]')?.id,side:document.querySelector('#sideDock').className,exportDisabled:document.querySelector('#export').disabled}));assert.deepEqual(restored,original);
  console.log('PASS',label,'inline body selector, aspect, zoom, reset, resize, Mars and Earth restoration');await ctx.close();
