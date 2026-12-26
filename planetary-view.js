@@ -4,6 +4,60 @@
 const bodies={
 moon:{name:'Moon',radius:1737.4,url:'https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/lroc_color_2k.jpg',source:'https://science.nasa.gov/svs/cgi-moon-kit/',credit:'NASA Scientific Visualization Studio · LRO LROC / LOLA · December 2025 color mosaic · 2048 × 1024',note:'Visual color mosaic centered on 0° longitude; polar coverage filled using lower-resolution laser albedo. Spherical reference only, not a terrain or survey model.',geo:true},
 mars:{name:'Mars',radius:3389.5,url:'https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004400/a004436/mars_cyl_topo2.jpg',source:'https://svs.gsfc.nasa.gov/4436/',credit:'NASA Scientific Visualization Studio · Mars Global Surveyor MOLA · cylindrical elevation map',note:'False-color elevation texture, not optical natural color; spherical mean radius. Texture orientation is approximate and no geographic coordinates are asserted. No 3D terrain.',geo:false}};
+const sources={
+moon:[
+ {id:'lroc-color',label:'LROC color (2025)',...bodies.moon},
+ {id:'lroc-2019',label:'LROC color (2019)',...bodies.moon,url:'https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/lroc_color_poles_1k.jpg',credit:'NASA SVS · LROC / LOLA · 2019 color mosaic · 1024 × 512'},
+ {id:'wac-gray',label:'LROC WAC grayscale',...trek('Moon','LRO_WAC_Mosaic_Global_303ppd_v02','jpg',256,'NASA/JPL Moon Trek · LRO WAC global mosaic v02','Grayscale optical imagery; global level-1 overview, not full instrument resolution.')},
+ {id:'kaguya',label:'Kaguya TC ortho',...trek('Moon','Kaguya_TCortho_Mosaic_Global_4096ppd','png',256,'JAXA SELENE/Kaguya Terrain Camera · NASA/JPL Moon Trek','Orthorectified optical grayscale mosaic; missing/transparent pixels may occur. Global overview, not native instrument resolution.')},
+ {id:'lola-dem',label:'LOLA elevation',...trek('Moon','LRO_LOLA_DEM_Global_128ppd_v04','png',256,'NASA LRO LOLA · NASA/JPL Moon Trek','Grayscale elevation visualization, not optical imagery or a terrain model.')},
+ {id:'lola-svs',label:'LOLA elevation (SVS)',...bodies.moon,url:'https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/ldem_3_8bit.jpg',credit:'NASA SVS · LRO LOLA elevation preview · 1024 × 512',note:'Grayscale elevation visualization centered at 0° longitude; no terrain geometry or quantitative elevation legend.'}],
+mars:[
+ {id:'mola',label:'MOLA elevation (false color)',...bodies.mars},
+ {id:'viking',label:'Viking visible color mosaic',...trek('Mars','Mars_Viking_MDIM21_ClrMosaic_global_232m','jpg',256,'NASA Viking · USGS MDIM2.1 / NASA Ames colorized mosaic · NASA/JPL Mars Trek','Visible-light colorized mosaic; not exact human vision. Global level-1 overview, not native dataset resolution.')},
+ {id:'themis',label:'THEMIS infrared day',...trek('Mars','Mars_MO_THEMIS-IR-Day_mosaic_global_100m_v12_clon0_ly','png',256,'NASA Mars Odyssey THEMIS · NASA/JPL Mars Trek','Daytime infrared mosaic, not visible-light photography or live temperature. Global level-1 overview.')}]};
+function trek(body,layer,ext,tileSize,credit,note){
+ const base='https://trek.nasa.gov/tiles/'+body+'/EQ/'+layer+'/1.0.0';
+ return {url:base,tiles:base+'/default/default028mm/1/{y}/{x}.'+ext,tileSize,cols:4,rows:2,source:base+'/WMTSCapabilities.xml',credit,note,geo:true}
+}
+function tileUrls(def){if(!def.tiles)return [def.url];return Array.from({length:def.cols*def.rows},(_,i)=>def.tiles.replace('{x}',String(i%def.cols)).replace('{y}',String(Math.floor(i/def.cols))))}
+const bodyInfo={
+moon:{facts:'Earth’s only natural satellite. Rocky surface with impact craters and basaltic plains; surface gravity roughly one-sixth of Earth’s. Extremely thin exosphere.',factsUrl:'https://science.nasa.gov/moon/facts/',milestones:[
+ ['1966','Luna 9 · USSR','First successful soft landing on another celestial body.','https://science.nasa.gov/image-article/apod-1997-september-07-luna-9-first-soft-lander/'],
+ ['1970','Luna 16 · USSR','First robotic lunar sample return.','https://science.nasa.gov/photojournal/luna-16/'],
+ ['1970','Lunokhod 1 · USSR','First robotic rover to explore a world beyond Earth.','https://science.nasa.gov/moon/missions/'],
+ ['1973','Lunokhod 2 · USSR','Successful lunar surface rover.','https://science.nasa.gov/moon/missions/'],
+ ['1994','Clementine · USA','Lunar orbiter and global mapping.','https://science.nasa.gov/moon/missions/'],
+ ['2007','SELENE/Kaguya · Japan','Lunar orbiter and mapping mission.','https://science.nasa.gov/moon/missions/'],
+ ['2009','Lunar Reconnaissance Orbiter · USA','High-resolution lunar mapping.','https://science.nasa.gov/moon/missions/'],
+ ['2013','Chang’e 3 / Yutu · China','Successful rover delivery.','https://science.nasa.gov/moon/missions/'],
+ ['2019','Chang’e 4 / Yutu-2 · China','First soft landing on the lunar far side.','https://science.nasa.gov/moon/missions/'],
+ ['2020','Chang’e 5 · China','Successful lunar sample return.','https://science.nasa.gov/moon/missions/'],
+ ['2023','Chandrayaan-3 · India','Successful landing and rover near the lunar south pole.','https://science.nasa.gov/moon/missions/'],
+ ['2024','Chang’e 6 · China','First sample return from the lunar far side.','https://science.nasa.gov/moon/missions/']],failures:[
+ ['2019','Beresheet · Israel (SpaceIL/IAI)','Landing attempt unsuccessful.','https://science.nasa.gov/moon/missions/'],
+ ['2023','Hakuto-R Mission 1 · Japan','Lunar landing unsuccessful.','https://science.nasa.gov/moon/missions/'],
+ ['2023','Luna 25 · Russia','Lunar landing unsuccessful.','https://science.nasa.gov/moon/missions/'],
+ ['2024','IM-1 · USA','Commercial soft landing succeeded, but tipped over, affecting communications.','https://science.nasa.gov/moon/missions/']]},
+mars:{facts:'Fourth planet from the Sun. Rocky, cold desert world with a thin atmosphere; iron-oxide dust gives its red appearance. Two moons: Phobos and Deimos.',factsUrl:'https://science.nasa.gov/mars/facts/',roverText:'Six rovers have successfully operated on the Martian surface. Two confirmed operating as of 26 December 2026: Curiosity and Perseverance. This count excludes stationary landers, unsuccessful rover payloads and the Ingenuity helicopter.',rovers:[
+ ['1997','Sojourner · USA','Mission complete.','https://science.nasa.gov/mission/mars-pathfinder/'],
+ ['2004','Spirit · USA','Mission complete.','https://science.nasa.gov/mission/mer-spirit/'],
+ ['2004','Opportunity · USA','Mission complete.','https://science.nasa.gov/mission/mer-opportunity/'],
+ ['2012','Curiosity · USA','Operating; NASA reports December 2026 milestone.','https://science.nasa.gov/mission/msl-curiosity/'],
+ ['2021','Perseverance · USA','Operating; normal radio operations resumed December 2026.','https://science.nasa.gov/blogs/mars/2026/12/11/nasas-perseverance-returns-to-normal-radio-operations/'],
+ ['2021','Zhurong · China','Dormant since May 2022; no resumed operation verified.','https://english.cas.cn/newsroom/news--archives/2023/cas-in-media/202311/t20231113_1128607.shtml']],milestones:[
+ ['1976','Viking 1 and 2 · USA','Successful stationary landings and surface experiments.','https://science.nasa.gov/mission/viking/'],
+ ['1997','Pathfinder / Sojourner · USA','Delivered the first successful Mars rover.','https://science.nasa.gov/mission/mars-pathfinder/'],
+ ['2004','Spirit and Opportunity · USA','Twin robotic surface exploration missions.','https://science.nasa.gov/mission/mars-exploration-rovers-spirit-and-opportunity/'],
+ ['2008','Phoenix · USA','Stationary polar lander.','https://science.nasa.gov/planetary-science/programs/mars-exploration/mission-timeline/how-we-land-on-mars/'],
+ ['2012','Curiosity · USA','Rover investigating past habitable settings.','https://science.nasa.gov/mission/msl-curiosity/'],
+ ['2018','InSight · USA','Stationary lander investigating interior structure.','https://science.nasa.gov/mission/insight/'],
+ ['2021','Perseverance · USA','Rover collecting rock and regolith samples.','https://science.nasa.gov/mission/mars-2020-perseverance/'],
+ ['2021','Ingenuity · USA','First powered, controlled flight on another planet; helicopter, not rover.','https://science.nasa.gov/mission/mars-2020-perseverance/ingenuity-mars-helicopter/'],
+ ['2021','Tianwen-1 / Zhurong · China','Rover landed in Utopia Planitia.','https://science.nasa.gov/photojournal/the-zhurong-rover-explores-utopia-planitia/']],failures:[
+ ['1999','Mars Climate Orbiter · USA','Lost during orbit insertion; navigation error involved incompatible measurement units.','https://science.nasa.gov/mission/mars-climate-orbiter/'],
+ ['1999','Mars Polar Lander · USA','Lost during descent. Investigation identified probable premature engine shutdown, not a confirmed observed cause.','https://science.nasa.gov/mission/mars-polar-lander-deep-space-2/'],
+ ['2016','Schiaparelli · ESA','Landing failed; inquiry identified erroneous altitude estimation after inertial data saturation.','https://www.esa.int/articles/schiaparelli-landing-investigation-completed']]}}
 const radians=Math.PI/180,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),wrap=n=>((n+180)%360+360)%360-180;
 const view={lon:0,lat:0,zoom:1};
 function renderMetrics(cssWidth,cssHeight,zoom=1,low=false,dpr=1){
@@ -24,12 +78,12 @@ function pointAt(x,y,lon,lat){
  const a=z*cp*cl-x*sl-y*sp*cl,b=z*cp*sl+x*cl-y*sp*sl,c=z*sp+y*cp;
  return [wrap(Math.atan2(b,a)/radians),Math.asin(clamp(c,-1,1))/radians,z];
 }
-if(typeof module==='object'&&module.exports){module.exports={pointAt,wrap,bodies,renderMetrics,pinchRatio,nextZoom};return}
+if(typeof module==='object'&&module.exports){module.exports={pointAt,wrap,bodies,renderMetrics,pinchRatio,nextZoom,sources,tileUrls,bodyInfo};return}
 const dlg=$('planetaryDialog'),canvas=$('planetaryCanvas'),selector=$('bodySelector'),panel=$('planetaryPanel'),ctx=canvas.getContext('2d',{alpha:false});
 dlg.open=false;const disabledBefore=new Map(),inertBefore=new Map();
-let body=null,texture=null,token=0,frame=0,settle=0;const pointers=new Map(),cache=new Map();
+let body=null,bodyKey=null,currentSource=null,texture=null,token=0,frame=0,settle=0;const chosenByBody={};const pointers=new Map(),cache=new Map();
 function readout(){
- const label=body.geo?'Center · '+Math.abs(view.lat).toFixed(2)+'° '+(view.lat<0?'S':'N')+' · '+Math.abs(view.lon).toFixed(2)+'° '+(view.lon<0?'W':'E'):'Texture center · geographic registration not verified';
+ const label=currentSource?.geo?'Center · '+Math.abs(view.lat).toFixed(2)+'° '+(view.lat<0?'S':'N')+' · '+Math.abs(view.lon).toFixed(2)+'° '+(view.lon<0?'W':'E'):'Texture center · geographic registration not verified';
  $('planetaryCoordinates').textContent=label+' · '+view.zoom.toFixed(2)+'×';
 }
 function draw(low=false){
@@ -43,31 +97,69 @@ function draw(low=false){
  const z=Math.sqrt(1-q),a=z*cp*cl-x*sl-y*sp*cl,b=z*cp*sl+x*cl-y*sp*sl,c=z*sp+y*cp;
  const u=Math.floor((Math.atan2(b,a)/(2*Math.PI)+.5)*w)%w,v=clamp(Math.floor((.5-Math.asin(clamp(c,-1,1))/Math.PI)*h),0,h-1),si=(v*w+(u+w)%w)*4;
  // Subtle synthetic limb shading only; no simulated solar phase.
- const shade=.68+.32*z;buf[di]=pixels[si]*shade;buf[di+1]=pixels[si+1]*shade;buf[di+2]=pixels[si+2]*shade;
+ if(pixels[si+3]<128){buf[di]=24;buf[di+1]=33;buf[di+2]=44;continue}const shade=.68+.32*z;buf[di]=pixels[si]*shade;buf[di+1]=pixels[si+1]*shade;buf[di+2]=pixels[si+2]*shade;
  }}ctx.putImageData(img,0,0);readout();
 }
 function request(low=false){cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>draw(low));clearTimeout(settle);if(low)settle=setTimeout(()=>draw(false),140)}
 function reset(){view.lon=view.lat=0;view.zoom=1;request()}
 function zoom(f){view.zoom=nextZoom(view.zoom,f);request(true)}
 function drag(dx,dy){const scale=150/(Math.min(canvas.clientWidth,canvas.clientHeight)*view.zoom);view.lon=wrap(view.lon-dx*scale);view.lat=clamp(view.lat+dy*scale,-89,89);request(true)}
-function loadTexture(def){
- if(cache.has(def.url))return Promise.resolve(cache.get(def.url));
- return new Promise((resolve,reject)=>{const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{try{if(img.naturalWidth<100||Math.abs(img.naturalWidth/img.naturalHeight-2)>.02)throw Error('Unexpected image dimensions');const off=document.createElement('canvas');off.width=Math.min(img.naturalWidth,2048);off.height=off.width/2;const c=off.getContext('2d');c.drawImage(img,0,0,off.width,off.height);const data=c.getImageData(0,0,off.width,off.height);cache.set(def.url,data);resolve(data)}catch(e){reject(e)}};img.onerror=()=>reject(Error('Source unavailable or blocked'));img.src=def.url});
+function loadImage(url){
+ return new Promise((resolve,reject)=>{const img=new Image();let done=false;const finish=(error)=>{if(done)return;done=true;clearTimeout(timer);error?reject(error):resolve(img)};const timer=setTimeout(()=>finish(Error('Source timed out')),20000);img.crossOrigin='anonymous';img.onload=()=>finish();img.onerror=()=>finish(Error('Source unavailable or blocked'));img.src=url});
 }
+async function loadTexture(def){
+ if(cache.has(def.id))return cache.get(def.id);
+ const off=document.createElement('canvas');
+ if(def.tiles){
+  const imgs=await Promise.all(tileUrls(def).map(loadImage));
+  off.width=def.cols*def.tileSize;off.height=def.rows*def.tileSize;const c=off.getContext('2d');
+  for(let i=0;i<imgs.length;i++){const img=imgs[i];if(img.naturalWidth!==def.tileSize||img.naturalHeight!==def.tileSize)throw Error('Incorrect tile dimensions');c.drawImage(img,(i%def.cols)*def.tileSize,Math.floor(i/def.cols)*def.tileSize)}
+ }else{
+  const img=await loadImage(def.url);if(img.naturalWidth<100||Math.abs(img.naturalWidth/img.naturalHeight-2)>.02)throw Error('Unexpected image dimensions');
+  off.width=Math.min(img.naturalWidth,2048);off.height=off.width/2;off.getContext('2d').drawImage(img,0,0,off.width,off.height)
+ }
+ const data=off.getContext('2d').getImageData(0,0,off.width,off.height);
+ // Bounded in-memory texture cache (max 3), no persistent storage.
+ cache.set(def.id,data);while(cache.size>3)cache.delete(cache.keys().next().value);return data
+}
+function showSourceMetadata(def){
+ $('planetaryCredit').textContent=def.credit;$('planetaryCredit').href=def.source;$('planetaryNote').textContent=def.note;
+ $('planetarySource').value=def.id;readout()
+}
+async function selectSource(id,initial=false){
+ const key=bodyKey,def=sources[key]?.find(x=>x.id===id);if(!def)return;
+ const t=++token;$('planetaryStatus').textContent='Loading '+def.label+'…'+(texture?' Keeping current image.':'');$('planetaryStatus').hidden=false;
+ try{if(!ctx)throw Error('Canvas unavailable');const data=await loadTexture(def);if(t!==token||!dlg.open||bodyKey!==key)return;texture=data;currentSource=def;chosenByBody[key]=id;showSourceMetadata(def);canvas.hidden=false;$('planetaryStatus').hidden=true;request()}
+ catch(e){if(t!==token||bodyKey!==key)return;if(currentSource){showSourceMetadata(currentSource);$('planetaryStatus').textContent=def.label+' unavailable; previous image retained. Select again to retry.'}else{$('planetaryStatus').textContent='Official image unavailable. Choose another source, retry or return to Earth. No substitute image is shown.'}}
+}
+function missionRows(list,rows){list.replaceChildren();for(const [year,title,desc,url] of rows){const row=document.createElement('li'),heading=document.createElement('strong'),p=document.createElement('p'),a=document.createElement('a');heading.textContent=year+' · '+title;p.textContent=desc;a.textContent='Source ↗';a.href=url;a.target='_blank';a.rel='noopener';row.append(heading,p,a);list.append(row)}}
+function renderInfo(){
+ const info=bodyInfo[bodyKey];$('planetaryInfoTitle').textContent=body.name+' · Info';$('planetaryInfoFacts').textContent='Reference radius '+body.radius.toLocaleString('en-US')+' km. '+info.facts;$('planetaryInfoSource').href=info.factsUrl;
+ $('planetaryRoversSection').hidden=!info.rovers;$('planetaryRoverCount').textContent=info.roverText||'';missionRows($('planetaryRovers'),info.rovers||[]);missionRows($('planetaryMissions'),info.milestones);missionRows($('planetaryFailures'),info.failures)
+}
+function setPlanetPanel(mode){
+ const info=mode==='info';panel.hidden=info;$('planetaryInfoPanel').hidden=!info;
+ document.documentElement.dataset.planetPanel=info?'info':'map';$('mapPanelToggle').setAttribute('aria-expanded',String(!info));$('infoPanelToggle').setAttribute('aria-expanded',String(info))
+}
+const panelAriaBefore=new Map();
 async function open(key){
  if(!bodies[key])return;
- const t=++token;body=bodies[key];texture=null;reset();$('planetaryTitle').textContent=body.name+' · planetary globe';$('planetaryFacts').textContent='Reference radius '+body.radius.toLocaleString('en-US')+' km';$('planetaryCredit').textContent=body.credit;$('planetaryCredit').href=body.source;$('planetaryNote').textContent=body.note;$('planetaryStatus').textContent='Loading official surface data…';$('planetaryStatus').hidden=false;canvas.hidden=true;
+ ++token;body=bodies[key];bodyKey=key;texture=null;currentSource=null;reset();$('planetaryTitle').textContent=body.name+' · planetary globe';$('planetaryFacts').textContent='Reference radius '+body.radius.toLocaleString('en-US')+' km';$('planetaryCredit').textContent='';$('planetaryCredit').removeAttribute('href');$('planetaryNote').textContent='';$('planetaryStatus').hidden=false;canvas.hidden=true;
  if(!dlg.open){
   dlg.open=true;dlg.hidden=false;panel.hidden=false;document.documentElement.classList.add('planetary-active');
-  for(const el of document.querySelectorAll('.panel-tabs button, #export, #import')){disabledBefore.set(el,el.disabled);el.disabled=true}
-  for(const el of [...document.querySelectorAll('main > :not(#planetaryDialog)'),...document.querySelectorAll('#sideDock aside:not(#planetaryPanel)')]){inertBefore.set(el,el.inert);el.inert=true}
+  for(const el of document.querySelectorAll('.panel-tabs button, #export, #import')){disabledBefore.set(el,el.disabled);el.disabled=!(el.id==='mapPanelToggle'||el.id==='infoPanelToggle')}
+  for(const el of [$('mapPanelToggle'),$('infoPanelToggle')])panelAriaBefore.set(el,el.getAttribute('aria-expanded'));
+  for(const el of [...document.querySelectorAll('main > :not(#planetaryDialog)'),...document.querySelectorAll('#sideDock aside:not(#planetaryPanel):not(#planetaryInfoPanel)')]){inertBefore.set(el,el.inert);el.inert=true}
+  setPlanetPanel('map');
  }
  $('planetaryBody').value=key;selector.value=key;
- try{if(!ctx)throw Error('Canvas unavailable');const data=await loadTexture(body);if(t!==token||!dlg.open)return;texture=data;canvas.hidden=false;$('planetaryStatus').hidden=true;request()}catch(e){if(t!==token)return;$('planetaryStatus').textContent='Official image unavailable. Retry or return to Earth. No substitute image is shown.'}
+ const pick=$('planetarySource');pick.replaceChildren();for(const def of sources[key]){const opt=document.createElement('option');opt.value=def.id;opt.textContent=def.label;pick.append(opt)}
+ const first=chosenByBody[key]||sources[key][0].id;pick.value=first;renderInfo();await selectSource(first,true)
 }
 function close(){
  if(!dlg.open)return;
- ++token;pointers.clear();cancelAnimationFrame(frame);clearTimeout(settle);texture=null;dlg.open=false;dlg.hidden=true;panel.hidden=true;document.documentElement.classList.remove('planetary-active');
+ ++token;pointers.clear();cancelAnimationFrame(frame);clearTimeout(settle);texture=null;dlg.open=false;dlg.hidden=true;panel.hidden=true;$('planetaryInfoPanel').hidden=true;document.documentElement.classList.remove('planetary-active');delete document.documentElement.dataset.planetPanel;
+ for(const [el,v] of panelAriaBefore){if(v===null)el.removeAttribute('aria-expanded');else el.setAttribute('aria-expanded',v)}panelAriaBefore.clear();
  for(const [el,v] of disabledBefore)el.disabled=v;disabledBefore.clear();
  for(const [el,v] of inertBefore)el.inert=v;inertBefore.clear();
  selector.value='earth';selector.focus();
@@ -76,7 +168,7 @@ function close(){
 }
 selector.addEventListener('change',()=>{if(selector.value==='earth')close();else open(selector.value)});
 $('planetaryBody').onchange=()=>{if($('planetaryBody').value==='earth')close();else open($('planetaryBody').value)};
-$('planetaryClose').onclick=close;$('planetaryReset').onclick=reset;$('planetaryPlus').onclick=()=>zoom(1.2);$('planetaryMinus').onclick=()=>zoom(1/1.2);$('planetaryRetry').onclick=()=>open($('planetaryBody').value);
+$('planetaryClose').onclick=close;$('planetaryInfoClose').onclick=close;$('planetaryInfoMap').onclick=()=>setPlanetPanel('map');$('planetarySource').onchange=()=>selectSource($('planetarySource').value);$('planetaryReset').onclick=reset;$('planetaryPlus').onclick=()=>zoom(1.2);$('planetaryMinus').onclick=()=>zoom(1/1.2);$('planetaryRetry').onclick=()=>selectSource($('planetarySource').value);
 
 canvas.addEventListener('pointerdown',e=>{try{canvas.setPointerCapture(e.pointerId)}catch(_){}pointers.set(e.pointerId,[e.clientX,e.clientY]);e.preventDefault()});
 canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const old=pointers.get(e.pointerId),other=[...pointers].find(([id])=>id!==e.pointerId)?.[1];pointers.set(e.pointerId,[e.clientX,e.clientY]);if(other){const a=Math.hypot(old[0]-other[0],old[1]-other[1]),b=Math.hypot(e.clientX-other[0],e.clientY-other[1]);zoom(pinchRatio(a,b))}else drag(e.clientX-old[0],e.clientY-old[1]);e.preventDefault()});
@@ -84,7 +176,9 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.add
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015))},{passive:false});
 canvas.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')drag(24,0);else if(e.key==='ArrowRight')drag(-24,0);else if(e.key==='ArrowUp')drag(0,24);else if(e.key==='ArrowDown')drag(0,-24);else if(e.key==='+')zoom(1.2);else if(e.key==='-')zoom(1/1.2);else return;e.preventDefault();e.stopPropagation()});
 dlg.addEventListener('keydown',e=>{if(e.key==='Escape')close();e.stopPropagation()});
-panel.addEventListener('keydown',e=>{if(e.key==='Escape')close();e.stopPropagation()});
+panel.addEventListener('keydown',e=>{if(e.key==='Escape')close();e.stopPropagation()});$('planetaryInfoPanel').addEventListener('keydown',e=>{if(e.key==='Escape')close();e.stopPropagation()});
+// Capture phase stops Earth panel handlers while a planetary view is selected.
+for(const [id,mode] of [['mapPanelToggle','map'],['infoPanelToggle','info']])$(id).addEventListener('click',e=>{if(!dlg.open)return;e.preventDefault();e.stopImmediatePropagation();setPlanetPanel(mode)},true);
 if(typeof ResizeObserver==='function')new ResizeObserver(()=>request()).observe(dlg);
 window.addEventListener('resize',()=>request());window.VertexPlanetary={open,close};
 })();
