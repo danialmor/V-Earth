@@ -58,6 +58,64 @@ mars:{facts:'Fourth planet from the Sun. Rocky, cold desert world with a thin at
  ['1999','Mars Climate Orbiter · USA','Lost during orbit insertion; navigation error involved incompatible measurement units.','https://science.nasa.gov/mission/mars-climate-orbiter/'],
  ['1999','Mars Polar Lander · USA','Lost during descent. Investigation identified probable premature engine shutdown, not a confirmed observed cause.','https://science.nasa.gov/mission/mars-polar-lander-deep-space-2/'],
  ['2016','Schiaparelli · ESA','Landing failed; inquiry identified erroneous altitude estimation after inertial data saturation.','https://www.esa.int/articles/schiaparelli-landing-investigation-completed']]}}
+// Actual photographs: NASA Photojournal and public-domain HiRISE imagery. CNSA ground selfie linked without embedding.
+const roverCards=[
+ {
+  "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia00/pia00638/PIA00638.jpg?fit=clip&h=480&w=640",
+  "photo": "https://science.nasa.gov/photojournal/sojourner-near-barnacle-bill/",
+  "credit": "NASA/JPL · PIA00638 · 1997 surface photograph",
+  "power": "Solar array with non-rechargeable backup batteries.",
+  "powerUrl": "https://www-robotics.jpl.nasa.gov/what-we-do/flight-projects/pathfinder/",
+  "story": "The first successful mobile rover investigated rocks and soils around Pathfinder for 83 days. Contact ended in September 1997 when the lander relay stopped working; exact cause of the lander loss is uncertain. Mission closed March 1998.",
+  "storyUrl": "https://science.nasa.gov/solar-system/mars-pathfinder-winds-down-after-phenomenal-mission/"
+ },
+ {
+  "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia16/pia16442/PIA16442.jpg?fit=clip&h=480&w=640",
+  "photo": "https://science.nasa.gov/photojournal/spirit-mars-rover-in-mcmurdo-panorama-polar-projection/",
+  "credit": "NASA/JPL-Caltech/Cornell Univ./Arizona State Univ. · PIA16442 · 2006 polar self-portrait",
+  "power": "Solar panels and rechargeable batteries.",
+  "powerUrl": "https://science.nasa.gov/mission/mer-spirit/",
+  "story": "Explored Gusev Crater for over six years, including evidence of ancient water. It became trapped in soft soil in 2009, could not tilt its solar panels toward the winter Sun and last communicated in March 2010. Recovery efforts ended in 2011.",
+  "storyUrl": "https://science.nasa.gov/mission/mer-spirit/"
+ },
+ {
+  "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia22/pia22222/PIA22222.jpg?fit=clip&h=480&w=640",
+  "photo": "https://science.nasa.gov/photojournal/opportunitys-first-selfie/",
+  "credit": "NASA/JPL-Caltech · PIA22222 · 2018 self-portrait (camera focus limited)",
+  "power": "Solar panels and rechargeable batteries.",
+  "powerUrl": "https://science.nasa.gov/missions/mer/six-things-to-know-about-nasas-opportunity-rover/",
+  "story": "Explored Meridiani Planum and found mineral evidence of past water. A massive dust storm blocked sunlight; final contact was June 2018. NASA ended recovery efforts in February 2019 after nearly 15 years of surface exploration.",
+  "storyUrl": "https://science.nasa.gov/missions/mer/nasas-opportunity-rover-mission-on-mars-comes-to-end/"
+ },
+ {
+  "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia24/pia24543/PIA24543.jpg?fit=clip&h=480&w=640",
+  "photo": "https://science.nasa.gov/photojournal/curiositys-selfie-at-mont-mercou/",
+  "credit": "NASA/JPL-Caltech/MSSS · PIA24543 · 2021 stitched surface selfie",
+  "power": "MMRTG converts heat from natural plutonium-238 decay into electricity and charges rechargeable batteries.",
+  "powerUrl": "https://www.jpl.nasa.gov/news/press_kits/mars_2020/landing/mission/spacecraft/power/",
+  "story": "Investigates whether ancient Mars could support microbial life in Gale Crater. It found evidence of past habitable settings and continues surface exploration (confirmed December 2026).",
+  "storyUrl": "https://science.nasa.gov/mission/msl-curiosity/"
+ },
+ {
+  "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia24/pia24542/PIA24542.jpg?fit=clip&h=480&w=640",
+  "photo": "https://science.nasa.gov/photojournal/perseverances-selfie-with-ingenuity/",
+  "credit": "NASA/JPL-Caltech/MSSS · PIA24542 · 2021 stitched selfie with Ingenuity",
+  "power": "MMRTG (plutonium-238 decay heat converted to electricity) and two rechargeable lithium-ion batteries.",
+  "powerUrl": "https://www.jpl.nasa.gov/news/press_kits/mars_2020/landing/mission/spacecraft/power/",
+  "story": "Explores Jezero Crater, seeking signs of ancient microbial life and collecting rock and regolith samples. Deployed the Ingenuity helicopter. Confirmed operating December 2026.",
+  "storyUrl": "https://science.nasa.gov/mission/mars-2020-perseverance/"
+ },
+ {
+  "image": "https://static.uahirise.org/images/2021/details/cut/ESP_069665_2055-1.jpg",
+  "photo": "https://www.uahirise.org/ESP_069665_2055",
+  "credit": "NASA/JPL-Caltech/UArizona · HiRISE · 6 June 2021 orbital photograph; rover is the small feature south of lander",
+  "power": "Four solar panels; no radioisotope electrical generator stated by CNSA.",
+  "powerUrl": "https://www.cnsa.gov.cn/english/n6465652/n6465653/c6812005/content.html",
+  "story": "China’s first successful Mars rover explored Utopia Planitia for nearly a year, including geology and potential water/ice. It entered dormancy in May 2022; dust on the solar panels was observed, but the cause of continued dormancy is unconfirmed.",
+  "storyUrl": "https://english.cas.cn/newsroom/news--archives/2023/cas-in-media/202311/t20231113_1128607.shtml",
+  "extraPhoto": "https://www.cnsa.gov.cn/english/n6465652/n6465653/c6840321/content.html"
+ }
+];
 const radians=Math.PI/180,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),wrap=n=>((n+180)%360+360)%360-180;
 const view={lon:0,lat:0,zoom:1};
 function renderMetrics(cssWidth,cssHeight,zoom=1,low=false,dpr=1){
@@ -78,7 +136,7 @@ function pointAt(x,y,lon,lat){
  const a=z*cp*cl-x*sl-y*sp*cl,b=z*cp*sl+x*cl-y*sp*sl,c=z*sp+y*cp;
  return [wrap(Math.atan2(b,a)/radians),Math.asin(clamp(c,-1,1))/radians,z];
 }
-if(typeof module==='object'&&module.exports){module.exports={pointAt,wrap,bodies,renderMetrics,pinchRatio,nextZoom,sources,tileUrls,bodyInfo};return}
+if(typeof module==='object'&&module.exports){module.exports={pointAt,wrap,bodies,renderMetrics,pinchRatio,nextZoom,sources,tileUrls,bodyInfo,roverCards};return}
 const dlg=$('planetaryDialog'),canvas=$('planetaryCanvas'),selector=$('bodySelector'),panel=$('planetaryPanel'),ctx=canvas.getContext('2d',{alpha:false});
 dlg.open=false;const disabledBefore=new Map(),inertBefore=new Map();
 let body=null,bodyKey=null,currentSource=null,texture=null,token=0,frame=0,settle=0;const chosenByBody={};const pointers=new Map(),cache=new Map();
@@ -133,9 +191,23 @@ async function selectSource(id,initial=false){
  catch(e){if(t!==token||bodyKey!==key)return;if(currentSource){showSourceMetadata(currentSource);$('planetaryStatus').textContent=def.label+' unavailable; previous image retained. Select again to retry.'}else{$('planetaryStatus').textContent='Official image unavailable. Choose another source, retry or return to Earth. No substitute image is shown.'}}
 }
 function missionRows(list,rows){list.replaceChildren();for(const [year,title,desc,url] of rows){const row=document.createElement('li'),heading=document.createElement('strong'),p=document.createElement('p'),a=document.createElement('a');heading.textContent=year+' · '+title;p.textContent=desc;a.textContent='Source ↗';a.href=url;a.target='_blank';a.rel='noopener';row.append(heading,p,a);list.append(row)}}
+function sourceLink(url,label){const a=document.createElement('a');a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener';return a}
+function roverRows(list,rows){
+ missionRows(list,rows);
+ [...list.children].forEach((row,i)=>{
+  const def=roverCards[i],figure=document.createElement('figure'),img=document.createElement('img'),cap=document.createElement('figcaption'),missing=document.createElement('span'),power=document.createElement('p'),story=document.createElement('p');
+  if(!def)return;
+  figure.className='rover-photo';img.loading='lazy';img.decoding='async';img.alt=rows[i][1]+' · '+def.credit;img.referrerPolicy='no-referrer';
+  missing.hidden=true;missing.textContent='Official photograph unavailable. Open photo source below.';
+  img.addEventListener('error',()=>{img.hidden=true;missing.hidden=false},{once:true});img.src=def.image;
+  cap.append(sourceLink(def.photo,def.credit+' ↗'));if(def.extraPhoto){cap.append(document.createElement('br'),sourceLink(def.extraPhoto,'CNSA ground selfie ↗'))}
+  figure.append(img,missing,cap);power.textContent='Power: '+def.power+' ';power.append(sourceLink(def.powerUrl,'Power source ↗'));story.textContent=def.story+' ';story.append(sourceLink(def.storyUrl,'Mission history ↗'));
+  row.append(figure,power,story)
+ })
+}
 function renderInfo(){
  const info=bodyInfo[bodyKey];$('planetaryInfoTitle').textContent=body.name+' · Info';$('planetaryInfoFacts').textContent='Reference radius '+body.radius.toLocaleString('en-US')+' km. '+info.facts;$('planetaryInfoSource').href=info.factsUrl;
- $('planetaryRoversSection').hidden=!info.rovers;$('planetaryRoverCount').textContent=info.roverText||'';missionRows($('planetaryRovers'),info.rovers||[]);missionRows($('planetaryMissions'),info.milestones);missionRows($('planetaryFailures'),info.failures)
+ $('planetaryRoversSection').hidden=!info.rovers;$('planetaryRoverCount').textContent=info.roverText||'';roverRows($('planetaryRovers'),info.rovers||[]);missionRows($('planetaryMissions'),info.milestones);missionRows($('planetaryFailures'),info.failures)
 }
 function setPlanetPanel(mode){
  const info=mode==='info';panel.hidden=info;$('planetaryInfoPanel').hidden=!info;
