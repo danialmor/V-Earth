@@ -1,0 +1,224 @@
+{
+  "schema": 1,
+  "source": "NASA/JPL Moon Trek · LRO LROC NAC M129086118.nd.gcs",
+  "retrieved": "2026-12-27",
+  "bounds": {
+    "west": 30.6858768,
+    "east": 30.8444586,
+    "south": 20.0287908,
+    "north": 20.3660048
+  },
+  "note": "Exact unchanged official tile PNG bytes. Local preview only; not global coverage or native resolution claim.",
+  "tiles": [
+    {
+      "key": "14/6352/19182",
+      "url": "https://trek.nasa.gov/tiles/Moon/EQ/M129086118.nd.gcs/1.0.0/default/default028mm/14/6352/19182.png",
+      "bytes": 48373,
+      "sha256": "5a9b13d8cb0bd3c4155d0b0b8ae4f6d5af1afae1459438389828163a0f63c6b3",
+      "alpha": [
+        255,
+        255
+      ]
+    },
+    {
+      "key": "14/6352/19183",
+      "url": "https://trek.nasa.gov/tiles/Moon/EQ/M129086118.nd.gcs/1.0.0/default/default028mm/14/6352/19183.png",
+      "bytes": 45017,
+      "sha256": "40f785a918c4117f0244856d0a0323cf7739b0c64e4f559765fbe6ae00fa8269",
+      "alpha": [
+        255,
+        255
+      ]
+    },
+    {
+      "key": "14/6352/19184",
+      "url": "https://trek.nasa.gov/tiles/Moon/EQ/M129086118.nd.gcs/1.0.0/default/default028mm/14/6352/19184.png",
+      "bytes": 45089,
+      "sha256": "1a490881f52b68b08134c7848411a00bc8250f8815cd17ad70a1ce3c3b50cd7c",
+      "alpha": [
+        255,
+        255
+      ]
+    },
+    {
+      "key": "14/6352/19185",
+      "url": "https://trek.nasa.gov/tiles/Moon/EQ/M129086118.nd.gcs/1.0.0/default/default028mm/14/6352/19185.png",
+      "bytes": 46014,
+      "sha256": "6f2cf03e91a569b2c35a9fa3b66539848061f81e986f85b30302248a8aa97e37",
+      "alpha": [
+        255,
+        255
+      ]
+    },
+    {
+      "key": "14/6353/19182",
+      "url": "https://trek.nasa.gov/tiles/Moon/EQ/M129086118.nd.gcs/1.0.0/default/default028mm/14/6353/19182.png",
+      "bytes": 49375,
+      "sha256": "2166ae0169edc0b3caaa94d3e0c5a45838af249fc72fd0a5979131eaf92d2a55",
+      "alpha": [
+        255,
+        255
+      ]
+    },
+    {
+      "key": "14/6353/19183",
+      "url": "https://trek.nasa.gov/tiles/Moon/EQ/M129086118.nd.gcs/1.0.0/default/default028mm/14/6353/19183.png",
+      "bytes": 46438,
+      "sha256": "e33c9f14c15710b396c1cd8b83b7c1b40aa10ffe988ff0d2ac297f03caf34bc9",
+      "alpha": [
+        255,
+        255
+      ]
+    },
+    {
+      "key": "14/6353/19184",
+      "url": "https://trek.nasa.gov/tiles/Moon/EQ/M129086118.nd.gcs/1.0.0/default/default028mm/14/6353/19184.png",
+      "bytes": 46640,
+      "sha256": "bb9cebcd45cd4d36248e19ddb45da8489667dad67080a39a273fcde46815b140",
+      "alpha": [
+        255,
+        255
+      ]
+    },
+    {
+      "key": "14/6353/19185",
+      "url": "https://trek.nasa.gov/tiles/Moon/EQ/M129086118.nd.gcs/1.0.0/default/default028mm/14/6353/19185.png",
+      "bytes": 46326,
+      "sha256": "fefd6711dbfb530d838bf11f10eb756ed038543abcb5efe750f11095e5548484",
+      "alpha": [
+        255,
+        255
+      ]
+    },
+    {
+      "key": "14/6354/19182",
+      "url": "https://trek.nasa.gov/tiles/Moon/EQ/M129086118.nd.gcs/1.0.0/default/default028mm/14/6354/19182.png",
+      "bytes": 48640,
+      "sha256": "489a5b13a1389689c9d8446dfafffc07804f2877cf3ab358423b8e52071a2a73",
+      "alpha": [
+        255,
+        255
+      ]
+    },
+    {
+      "key": "14/6354/19183",
+      "url": "https://trek.nasa.gov/tiles/Moon/EQ/M129086118.nd.gcs/1.0.0/default/default028mm/14/6354/19183.png",
+      "bytes": 46352,
+      "sha256": "9b433e0899aa568ce17e33ea5879fdb31d4e804353584d52388bf8f35c42181b",
+      "alpha": [
+        255,
+        255
+      ]
+    },
+    {
+      "key": "14/6354/19184",
+      "url": "https://trek.nasa.gov/tiles/Moon/EQ/M129086118.nd.gcs/1.0.0/default/default028mm/14/6354/19184.png",
+      "bytes": 47860,
+      "sha256": "1a2484ce0bdab16e9ef5b8ba02bcb1c2dde71d6244f470b89ef63bbe4a13726c",
+      "alpha": [
+        255,
+        255
+      ]
+    },
+    {
+      "key": "14/6354/19185",
+      "url": "https://trek.nasa.gov/tiles/Moon/EQ/M129086118.nd.gcs/1.0.0/default/default028mm/14/6354/19185.png",
+      "bytes": 46059,
+      "sha256": "cc4c014226b1dc2e37094d69e74313b421621afcf9a7b0fcccf059ef8a08c4ca",
+      "alpha": [
+        255,
+        255
+      ]
+    },
+    {
+      "key": "15/12706/38367",
+      "url": "https://trek.nasa.gov/tiles/Moon/EQ/M129086118.nd.gcs/1.0.0/default/default028mm/15/12706/38367.png",
+      "bytes": 44077,
+      "sha256": "d65eb2335cceebfe95eb4a2cdd774a70105c4756e3cf46a4a7ca92ffaebfb87e",
+      "alpha": [
+        255,
+        255
+      ]
+    },
+    {
+      "key": "15/12706/38368",
+      "url": "https://trek.nasa.gov/tiles/Moon/EQ/M129086118.nd.gcs/1.0.0/default/default028mm/15/12706/38368.png",
+      "bytes": 44148,
+      "sha256": "6f41cf3f1353a10f8cc3186f759b7868c2fbabc10ab53c4b524e135040cdb33a",
+      "alpha": [
+        255,
+        255
+      ]
+    },
+    {
+      "key": "15/12706/38369",
+      "url": "https://trek.nasa.gov/tiles/Moon/EQ/M129086118.nd.gcs/1.0.0/default/default028mm/15/12706/38369.png",
+      "bytes": 44255,
+      "sha256": "579caf1dedaa180a543937e55c2aa6871acca2ee43ec502bcf24937a105a9fc5",
+      "alpha": [
+        255,
+        255
+      ]
+    },
+    {
+      "key": "15/12707/38367",
+      "url": "https://trek.nasa.gov/tiles/Moon/EQ/M129086118.nd.gcs/1.0.0/default/default028mm/15/12707/38367.png",
+      "bytes": 44479,
+      "sha256": "d416a7d6bf75034bb0a27c127003d5025b3e3095c82f8dd32231d19be1c0fdc2",
+      "alpha": [
+        255,
+        255
+      ]
+    },
+    {
+      "key": "15/12707/38368",
+      "url": "https://trek.nasa.gov/tiles/Moon/EQ/M129086118.nd.gcs/1.0.0/default/default028mm/15/12707/38368.png",
+      "bytes": 45307,
+      "sha256": "1caea7db38d5c966f2b5b38388004c87b8ca632fb0bd47160942fc23a1ab7bf6",
+      "alpha": [
+        255,
+        255
+      ]
+    },
+    {
+      "key": "15/12707/38369",
+      "url": "https://trek.nasa.gov/tiles/Moon/EQ/M129086118.nd.gcs/1.0.0/default/default028mm/15/12707/38369.png",
+      "bytes": 45303,
+      "sha256": "21bc6aa0f2c7c350f80f40b7e84b901363ba289c720e11197e6e61a85c83d51a",
+      "alpha": [
+        255,
+        255
+      ]
+    },
+    {
+      "key": "15/12708/38367",
+      "url": "https://trek.nasa.gov/tiles/Moon/EQ/M129086118.nd.gcs/1.0.0/default/default028mm/15/12708/38367.png",
+      "bytes": 44242,
+      "sha256": "0a4ff27709708918827dd5e57d0077f727349fdc7785508fd8d3d9f40310f23d",
+      "alpha": [
+        255,
+        255
+      ]
+    },
+    {
+      "key": "15/12708/38368",
+      "url": "https://trek.nasa.gov/tiles/Moon/EQ/M129086118.nd.gcs/1.0.0/default/default028mm/15/12708/38368.png",
+      "bytes": 45794,
+      "sha256": "1d7d5d24deb02c3594257b3c66342188366bc7b4286aeded86d8cf369e9fe4e2",
+      "alpha": [
+        255,
+        255
+      ]
+    },
+    {
+      "key": "15/12708/38369",
+      "url": "https://trek.nasa.gov/tiles/Moon/EQ/M129086118.nd.gcs/1.0.0/default/default028mm/15/12708/38369.png",
+      "bytes": 46645,
+      "sha256": "3337c2fabc6cfda40455c661896864feb6f881f2671f21285896ff980f213ce9",
+      "alpha": [
+        255,
+        255
+      ]
+    }
+  ]
+}
