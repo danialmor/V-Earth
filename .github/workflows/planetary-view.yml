@@ -1,7 +1,7 @@
 name: Planetary viewer checks
 on:
   push:
-    branches: [main, feature/planetary-globes-0538, feature/active-effects-0539, feature/planetary-inline-0540, feature/planetary-imagery-0541, feature/mars-rover-cards-0542, feature/mars-gallery-0543, feature/lunar-rover-cards-0544, feature/global-universe-news-0545, feature/mars-camera-filters-0546, feature/nasa-news-cold-start-0547, feature/universe-expanded-0548, feature/planetary-loading-0549, feature/moon-hd-universe-grid-0550, feature/nasa-news-archive-0551, feature/space-news-clean-nav-0552, feature/planetary-resilience-0553, feature/integrated-wac-regional-0554, feature/integrated-nac-apollo17-0555, feature/integrated-extra-bodies-0556]
+    branches: [main, feature/planetary-globes-0538, feature/active-effects-0539, feature/planetary-inline-0540, feature/planetary-imagery-0541, feature/mars-rover-cards-0542, feature/mars-gallery-0543, feature/lunar-rover-cards-0544, feature/global-universe-news-0545, feature/mars-camera-filters-0546, feature/nasa-news-cold-start-0547, feature/universe-expanded-0548, feature/planetary-loading-0549, feature/moon-hd-universe-grid-0550, feature/nasa-news-archive-0551, feature/space-news-clean-nav-0552, feature/planetary-resilience-0553, feature/integrated-wac-regional-0554, feature/integrated-nac-apollo17-0555, feature/integrated-extra-bodies-0556, feature/integrated-agency-news-0557]
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,6 +25,8 @@ jobs:
       - run: node universe-view.test.cjs
       - run: node tests/nasa-news.cjs
       - run: node tests/space-news.cjs
+      - run: node tests/agency-news.cjs
+      - run: node tests/news-clean-refresh.cjs
       - name: Confirm current NASA News official feed access
         run: |
           node <<'JS'
