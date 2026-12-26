@@ -211,8 +211,33 @@ const lunarRoverCards=[
 // Full-body close-up published under CC BY 3.0 in the Commons permanent file revision; the operational CNSA original is separately linked.
 roverCards[5]={...roverCards[5],image:'https://upload.wikimedia.org/wikipedia/commons/d/d4/Zhurong-with-lander-selfie_%28cropped%29.png',photo:'https://commons.wikimedia.org/w/index.php?title=File:Zhurong-with-lander-selfie_(cropped).png&oldid=1000057328',credit:'Actual 2021 surface selfie (crop) · CNSA / China News Service via Wikimedia Commons · CC BY 3.0',license:'https://creativecommons.org/licenses/by/3.0/',extraLabel:'CNSA original ground selfie ↗',fallbackImage:'https://static.uahirise.org/images/2021/details/cut/ESP_069665_2055-1.jpg',fallbackPhoto:'https://www.uahirise.org/ESP_069665_2055',fallbackCredit:'NASA/JPL-Caltech/UArizona · HiRISE · orbital photo; rover is small feature south of lander'};
 const galleryFeed='https://mars.nasa.gov/rss/api/';
-function galleryUrl(category,page=0){if(!['msl','mars2020'].includes(category)||!Number.isInteger(page)||page<0||page>49)throw new Error('Invalid gallery page');return galleryFeed+'?feed=raw_images&category='+category+'&feedtype=json&ver=1.2&num=20&page='+page+'&order=sol+desc'}
+const cameraSearchGroups=Object.freeze({
+ mars2020:{navigation:'NAVCAM_LEFT|NAVCAM_RIGHT|FRONT_HAZCAM_LEFT_A|FRONT_HAZCAM_RIGHT_A|FRONT_HAZCAM_LEFT_B|FRONT_HAZCAM_RIGHT_B|REAR_HAZCAM_LEFT|REAR_HAZCAM_RIGHT',landscape:'MCZ_LEFT|MCZ_RIGHT',closeup:'SHERLOC_WATSON|SHERLOC_ACI|PIXL_MCC',remote:'SUPERCAM_RMI',atmosphere:'SKYCAM',engineering:'CACHECAM|LCAM|EDL_PUCAM1|EDL_PUCAM2|EDL_PUCAM3|EDL_DDCAM|EDL_RDCAM|EDL_RUCAM|PIXL_ENGINEERING'},
+ msl:{navigation:'NAV_LEFT_A|NAV_LEFT_B|NAV_RIGHT_A|NAV_RIGHT_B|FHAZ_LEFT_A|FHAZ_LEFT_B|FHAZ_RIGHT_A|FHAZ_RIGHT_B|RHAZ_LEFT_A|RHAZ_LEFT_B|RHAZ_RIGHT_A|RHAZ_RIGHT_B',landscape:'MAST_LEFT|MAST_RIGHT',closeup:'MAHLI',remote:'CHEMCAM_RMI|CHEMCAM',engineering:'MARDI'}
+});
+function galleryUrl(category,page=0,type='all'){if(!['msl','mars2020'].includes(category)||!Number.isInteger(page)||page<0||page>49)throw new Error('Invalid gallery page');const q=Object.hasOwn(cameraSearchGroups[category],type)?cameraSearchGroups[category][type]:null;return galleryFeed+'?feed=raw_images&category='+category+'&feedtype=json&ver=1.2&num=20&page='+page+'&order=sol+desc'+(q?'&search='+encodeURIComponent(q):'')}
 function officialMarsUrl(value){try{const u=new URL(value);return u.protocol==='https:'&&u.hostname==='mars.nasa.gov'&&!u.username&&!u.password?u.href:null}catch(_){return null}}
+const galleryTypes=Object.freeze({all:'All cameras',navigation:'Navigation / hazard avoidance',landscape:'Landscape / Mastcam',closeup:'Close-up science instrument',remote:'Remote micro-imaging',atmosphere:'Atmosphere / SkyCam',engineering:'Engineering / sample / descent',unknown:'Unclassified'});
+function classifyCamera(value){
+ const k=String(value||'').trim().toUpperCase().replace(/[- ]+/g,'_');
+ if(/^(NAV(?:CAM)?(?:_|$)|(?:FRONT_|REAR_)?HAZ(?:CAM)?(?:_|$)|FHAZ(?:_|$)|RHAZ(?:_|$))/.test(k))return 'navigation';
+ if(/^(MAST(?:CAM)?(?:_|$)|MCZ(?:_|$)|ZCAM(?:_|$))/.test(k))return 'landscape';
+ if(/^(MAHLI(?:_|$)|WATSON(?:_|$)|SHERLOC_(?:WATSON|ACI)(?:_|$)|PIXL_MCC(?:_|$))/.test(k))return 'closeup';
+ if(/^(CHEMCAM(?:_RMI)?(?:_|$)|SUPERCAM_RMI(?:_|$)|RMI(?:_|$))/.test(k))return 'remote';
+ if(/^SKYCAM(?:_|$)/.test(k))return 'atmosphere';
+ if(/^(CACHECAM(?:_|$)|MARDI(?:_|$)|EDL(?:_|$)|LCAM(?:_|$)|PIXL_ENGINEERING(?:_|$)|HELI_(?:NAV|RTE)(?:_|$))/.test(k))return 'engineering';
+ return 'unknown';
+}
+function filterGalleryRows(rows,type){return type==='all'?rows:rows.filter(p=>classifyCamera(p.camera)===type)}
+const marsPhotojournal='https://science.nasa.gov/feed/photojournal/gallery/mars/';
+function parsePhotoHighlights(xml,Parser=typeof DOMParser!=='undefined'?DOMParser:null){
+ if(!Parser||/<!DOCTYPE|<!ENTITY/i.test(xml))throw Error('Unsupported NASA feed');
+ const doc=new Parser().parseFromString(xml,'application/xml');if(doc.querySelector('parsererror')||doc.documentElement?.localName!=='rss')throw Error('Unexpected NASA Photojournal feed');
+ return Array.from(doc.querySelectorAll('channel > item')).slice(0,20).flatMap(x=>{
+  try{const u=new URL(x.querySelector('link')?.textContent?.trim());if(u.origin!=='https://science.nasa.gov'||!u.pathname.startsWith('/photojournal/'))return [];
+  const title=x.querySelector('title')?.textContent?.trim().slice(0,180);if(!title)return [];const t=Date.parse(x.querySelector('pubDate')?.textContent||'');return [{title,url:u.href,published:Number.isFinite(t)?new Date(t).toISOString().slice(0,10):'Date not supplied'}]}catch(_){return []}
+ }).slice(0,8);
+}
 function normalizePhotos(data){if(!Array.isArray(data?.images))throw new Error('Unexpected image feed');return data.images.slice(0,20).flatMap(x=>{const thumb=officialMarsUrl(x.image_files?.small||x.image_files?.medium),image=officialMarsUrl(x.image_files?.large||x.image_files?.medium),link=officialMarsUrl(x.link);if(!thumb||!image||!link)return [];return [{id:String(x.imageid||image),thumb,image,link,sol:Number.isInteger(x.sol)?x.sol:null,camera:String(x.camera?.instrument||'Not supplied'),captured:String(x.date_taken_utc||'Not supplied'),received:String(x.date_received||'Not supplied'),title:String(x.title||'Raw image'),credit:String(x.credit||'NASA/JPL-Caltech')} ]})}
 const radians=Math.PI/180,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),wrap=n=>((n+180)%360+360)%360-180;
 const view={lon:0,lat:0,zoom:1};
@@ -234,7 +259,7 @@ function pointAt(x,y,lon,lat){
  const a=z*cp*cl-x*sl-y*sp*cl,b=z*cp*sl+x*cl-y*sp*sl,c=z*sp+y*cp;
  return [wrap(Math.atan2(b,a)/radians),Math.asin(clamp(c,-1,1))/radians,z];
 }
-if(typeof module==='object'&&module.exports){module.exports={pointAt,wrap,bodies,renderMetrics,pinchRatio,nextZoom,sources,tileUrls,bodyInfo,roverCards,lunarRoverRows,lunarRoverCards,galleryUrl,normalizePhotos};return}
+if(typeof module==='object'&&module.exports){module.exports={pointAt,wrap,bodies,renderMetrics,pinchRatio,nextZoom,sources,tileUrls,bodyInfo,roverCards,lunarRoverRows,lunarRoverCards,galleryUrl,normalizePhotos,galleryTypes,classifyCamera,filterGalleryRows,cameraSearchGroups,parsePhotoHighlights,marsPhotojournal};return}
 const dlg=$('planetaryDialog'),canvas=$('planetaryCanvas'),selector=$('bodySelector'),panel=$('planetaryPanel'),ctx=canvas.getContext('2d',{alpha:false});
 dlg.open=false;const disabledBefore=new Map(),inertBefore=new Map();
 let body=null,bodyKey=null,currentSource=null,texture=null,token=0,frame=0,settle=0;const chosenByBody={};const pointers=new Map(),cache=new Map();
@@ -307,23 +332,32 @@ function renderInfo(){
  const info=bodyInfo[bodyKey];$('planetaryInfoTitle').textContent=body.name+' · Info';$('planetaryInfoFacts').textContent='Reference radius '+body.radius.toLocaleString('en-US')+' km. '+info.facts;$('planetaryInfoSource').href=info.factsUrl;
  $('planetaryRoversSection').hidden=false;$('planetaryRoverHeading').textContent=bodyKey==='moon'?'Selected lunar surface robots':'Martian surface rovers';$('planetaryRoverCount').textContent=bodyKey==='moon'?'Selected documented successful robotic mobility missions. Not an exhaustive count; excludes human-driven Apollo vehicles. Status is dated and based on linked agency records.':info.roverText;roverRows($('planetaryRovers'),bodyKey==='moon'?lunarRoverRows:info.rovers,bodyKey==='moon'?lunarRoverCards:roverCards);missionRows($('planetaryMissions'),info.milestones);missionRows($('planetaryFailures'),info.failures)
 }
-let galleryPage=0,galleryToken=0,galleryAbort=null,galleryTimer=0,galleryRows=[],galleryCategory='mars2020';
+let galleryPage=0,galleryToken=0,galleryAbort=null,galleryTimer=0,galleryRows=[],galleryCategory='mars2020',galleryType='all',galleryTotal=null,galleryRawCount=0,highlightToken=0,highlightAbort=null,highlightLast=0,highlightRows=[];
 function clearPhoto(){const v=$('planetaryPhotoViewport');v.hidden=true;$('planetaryPhotoImage').removeAttribute('src');$('planetaryPhotoImage').hidden=false}
-function stopGallery(){++galleryToken;galleryAbort?.abort();clearInterval(galleryTimer);galleryTimer=0;clearPhoto()}
-function choosePhoto(photo){const v=$('planetaryPhotoViewport'),img=$('planetaryPhotoImage');v.hidden=false;img.hidden=false;$('planetaryPhotoError').hidden=true;$('planetaryPhotoCaption').textContent=photo.title+' · Sol '+(photo.sol??'unknown')+' · '+photo.camera+' · Captured UTC '+photo.captured+' · Received UTC '+photo.received+' · '+photo.credit;$('planetaryPhotoLink').href=photo.link;img.onload=()=>{img.hidden=false;$('planetaryPhotoError').hidden=true};img.onerror=()=>{img.hidden=true;$('planetaryPhotoError').hidden=false};img.src=photo.image}
+function stopGallery(){++galleryToken;galleryAbort?.abort();++highlightToken;highlightAbort?.abort();clearInterval(galleryTimer);galleryTimer=0;clearPhoto()}
+function choosePhoto(photo){const v=$('planetaryPhotoViewport'),img=$('planetaryPhotoImage');v.hidden=false;img.hidden=false;$('planetaryPhotoError').hidden=true;$('planetaryPhotoCaption').textContent=photo.title+' · Sol '+(photo.sol??'unknown')+' · '+photo.camera+' · '+galleryTypes[classifyCamera(photo.camera)]+' · Captured UTC '+photo.captured+' · Received UTC '+photo.received+' · '+photo.credit;$('planetaryPhotoLink').href=photo.link;img.onload=()=>{img.hidden=false;$('planetaryPhotoError').hidden=true};img.onerror=()=>{img.hidden=true;$('planetaryPhotoError').hidden=false};img.src=photo.image}
 function renderGallery(){
- const list=$('planetaryGalleryList');list.replaceChildren();
- for(const photo of galleryRows){const button=document.createElement('button'),img=document.createElement('img'),label=document.createElement('span');button.type='button';button.className='gallery-card';img.loading='lazy';img.decoding='async';img.alt='';img.onerror=()=>{img.hidden=true};img.src=photo.thumb;label.textContent='Sol '+(photo.sol??'unknown')+' · '+photo.camera+' · '+photo.captured+' UTC';button.append(img,label);button.addEventListener('click',()=>choosePhoto(photo));list.append(button)}
+ const list=$('planetaryGalleryList');list.replaceChildren();const type=galleryType,filtered=filterGalleryRows(galleryRows,type),archiveSearch=Boolean(cameraSearchGroups[galleryCategory]?.[type]);
+ $('planetaryGalleryFilterCount').textContent=filtered.length+' of '+galleryRows.length+' available photos on this loaded page match '+galleryTypes[type]+'. '+(archiveSearch?'NASA archive query; each result checked by instrument metadata. '+(galleryTotal!=null?'NASA search returned '+galleryTotal.toLocaleString('en-US')+' records.':''):'Local page filter only.');if(!filtered.length){const message=document.createElement('p');message.textContent=galleryRows.length?'No matching camera on this page. Try another category or browse the next page.':'No photos on this page.';list.append(message)}
+ for(const photo of filtered){const button=document.createElement('button'),img=document.createElement('img'),label=document.createElement('span');button.type='button';button.className='gallery-card';img.loading='lazy';img.decoding='async';img.alt='';img.onerror=()=>{img.hidden=true};img.src=photo.thumb;label.textContent='Sol '+(photo.sol??'unknown')+' · '+photo.camera+' · '+galleryTypes[classifyCamera(photo.camera)]+' · '+photo.captured+' UTC';button.append(img,label);button.addEventListener('click',()=>choosePhoto(photo));list.append(button)}
 }
 async function loadGallery(page=0){
- const category=$('planetaryGalleryRover').value,t=++galleryToken;galleryAbort?.abort();const abort=new AbortController();galleryAbort=abort;const timeout=setTimeout(()=>abort.abort(),25000);$('planetaryGalleryStatus').textContent='Checking NASA raw image feed…';$('planetaryGalleryPrev').disabled=true;$('planetaryGalleryNext').disabled=true;
- try{const r=await fetch(galleryUrl(category,page),{signal:abort.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const rows=normalizePhotos(await r.json());if(t!==galleryToken)return;galleryRows=rows;galleryPage=page;galleryCategory=category;renderGallery();$('planetaryGalleryStatus').textContent=rows.length?rows.length+' images · page '+(page+1):'No images returned for this page.';$('planetaryGalleryChecked').textContent='Last successful check: '+new Date().toISOString();$('planetaryGalleryPrev').disabled=page===0;$('planetaryGalleryNext').disabled=rows.length<20||page>=49}
- catch(e){if(t!==galleryToken)return;$('planetaryGalleryStatus').textContent='NASA feed unavailable. '+(galleryRows.length?'Previous results retained; see rover listed above.':'No photos to display. Retry.');$('planetaryGalleryRover').value=galleryCategory;$('planetaryGalleryPrev').disabled=galleryPage===0;$('planetaryGalleryNext').disabled=galleryRows.length<20}
+ const category=$('planetaryGalleryRover').value,type=$('planetaryGalleryCamera').value,t=++galleryToken;galleryAbort?.abort();const abort=new AbortController();galleryAbort=abort;const timeout=setTimeout(()=>abort.abort(),25000);$('planetaryGalleryStatus').textContent='Checking NASA raw image feed…';$('planetaryGalleryPrev').disabled=true;$('planetaryGalleryNext').disabled=true;
+ try{const r=await fetch(galleryUrl(category,page,type),{signal:abort.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();const rows=normalizePhotos(data);if(t!==galleryToken)return;galleryRawCount=data.images.length;galleryRows=rows;galleryPage=page;galleryCategory=category;galleryType=type;galleryTotal=Number.isSafeInteger(data.total_results)?data.total_results:null;renderGallery();$('planetaryGalleryStatus').textContent=rows.length?rows.length+' images · page '+(page+1):'No images returned for this page.';$('planetaryGalleryChecked').textContent='Last successful check: '+new Date().toISOString();$('planetaryGalleryPrev').disabled=page===0;$('planetaryGalleryNext').disabled=galleryRawCount<20||page>=49}
+ catch(e){if(t!==galleryToken)return;$('planetaryGalleryStatus').textContent='NASA feed unavailable. '+(galleryRows.length?'Previous results retained; see rover listed above.':'No photos to display. Retry.');$('planetaryGalleryRover').value=galleryCategory;$('planetaryGalleryCamera').value=galleryType;$('planetaryGalleryPrev').disabled=galleryPage===0;$('planetaryGalleryNext').disabled=galleryRawCount<20||galleryPage>=49}
+ finally{clearTimeout(timeout)}
+}
+async function loadHighlights(force=false){
+ if(!force&&highlightLast&&Date.now()-highlightLast<600000)return;
+ highlightAbort?.abort();const abort=new AbortController(),t=++highlightToken;highlightAbort=abort;const timeout=setTimeout(()=>abort.abort(),15000);
+ $('planetaryHighlightsStatus').textContent='Checking NASA Photojournal…';
+ try{const r=await fetch(marsPhotojournal,{signal:abort.signal,cache:'no-store',credentials:'omit',redirect:'error'});if(!r.ok)throw Error('Photojournal unavailable');const xml=window.VEarthNasaNews?.boundedBody?await window.VEarthNasaNews.boundedBody(r):await r.text();if(xml.length>1000000)throw Error('Feed too large');const rows=parsePhotoHighlights(xml);if(t!==highlightToken)return;highlightLast=Date.now();highlightRows=rows;const list=$('planetaryHighlightsList');list.replaceChildren();for(const item of rows){const li=document.createElement('li');li.append(sourceLink(item.url,item.published+' · '+item.title+' ↗'));list.append(li)}$('planetaryHighlightsStatus').textContent=rows.length?'NASA editorial release list · checked '+new Date().toISOString():'No compatible Mars editorial entries returned.'}
+ catch(e){if(t!==highlightToken)return;$('planetaryHighlightsStatus').textContent='NASA editorial feed unavailable. '+(highlightRows.length?'Previous links retained.':'Use the official Photojournal and selected examples below.')}
  finally{clearTimeout(timeout)}
 }
 function setPlanetPanel(mode){
  if(mode==='gallery'&&bodyKey!=='mars')mode='map';const info=mode==='info',gallery=mode==='gallery';panel.hidden=mode!=='map';$('planetaryInfoPanel').hidden=!info;$('planetaryGalleryPanel').hidden=!gallery;
- if(!gallery)stopGallery();else{loadGallery(0);clearInterval(galleryTimer);galleryTimer=setInterval(()=>{if(document.visibilityState==='visible'&&galleryPage===0)loadGallery(0)},300000)}
+ if(!gallery)stopGallery();else{loadGallery(0);loadHighlights();clearInterval(galleryTimer);galleryTimer=setInterval(()=>{if(document.visibilityState==='visible'&&galleryPage===0)loadGallery(0)},300000)}
  document.documentElement.dataset.planetPanel=mode;$('mapPanelToggle').setAttribute('aria-expanded',String(mode==='map'));$('infoPanelToggle').setAttribute('aria-expanded',String(info));$('planetaryGalleryToggle').setAttribute('aria-expanded',String(gallery))
 }
 const panelAriaBefore=new Map();
@@ -365,7 +399,7 @@ dlg.addEventListener('keydown',e=>{if(e.key==='Escape')close();e.stopPropagation
 panel.addEventListener('keydown',e=>{if(e.key==='Escape')close();e.stopPropagation()});$('planetaryInfoPanel').addEventListener('keydown',e=>{if(e.key==='Escape')close();e.stopPropagation()});
 // Capture phase stops Earth panel handlers while a planetary view is selected.
 for(const [id,mode] of [['mapPanelToggle','map'],['infoPanelToggle','info'],['planetaryGalleryToggle','gallery']])$(id).addEventListener('click',e=>{if(!dlg.open)return;e.preventDefault();e.stopImmediatePropagation();setPlanetPanel(mode)},true);
-$('planetaryGalleryRover').onchange=()=>{clearPhoto();loadGallery(0)};$('planetaryGalleryRefresh').onclick=()=>loadGallery(0);$('planetaryGalleryPrev').onclick=()=>loadGallery(Math.max(0,galleryPage-1));$('planetaryGalleryNext').onclick=()=>loadGallery(galleryPage+1);$('planetaryPhotoBack').onclick=clearPhoto;$('planetaryGalleryMap').onclick=()=>setPlanetPanel('map');$('planetaryGalleryPanel').addEventListener('keydown',e=>{if(e.key==='Escape')setPlanetPanel('map');e.stopPropagation()});
+$('planetaryGalleryRover').onchange=()=>{clearPhoto();loadGallery(0)};$('planetaryGalleryCamera').onchange=()=>{clearPhoto();loadGallery(0)};$('planetaryGalleryRefresh').onclick=()=>{loadGallery(0);loadHighlights(true)};$('planetaryGalleryPrev').onclick=()=>loadGallery(Math.max(0,galleryPage-1));$('planetaryGalleryNext').onclick=()=>loadGallery(galleryPage+1);$('planetaryPhotoBack').onclick=clearPhoto;$('planetaryGalleryMap').onclick=()=>setPlanetPanel('map');$('planetaryGalleryPanel').addEventListener('keydown',e=>{if(e.key==='Escape')setPlanetPanel('map');e.stopPropagation()});
 if(typeof ResizeObserver==='function')new ResizeObserver(()=>request()).observe(dlg);
 window.addEventListener('resize',()=>request());window.VertexPlanetary={open,close};
 })();
