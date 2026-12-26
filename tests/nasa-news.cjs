@@ -66,7 +66,7 @@ assert.throws(()=>api.parseRSS('<!DOCTYPE x><rss/>','NASA',class{}));
  await cold.refresh();
  assert.equal(cold.getState().failed.length,3);
  assert.equal(cold.getState().items.length,8);
- assert.match(nodeText(panel),/Currently unavailable/);
+ assert.match(nodeText(panel),/Unavailable on last attempt/);
  cold.destroy();
  let finish;
  const blocked=new Promise(resolve=>{finish=resolve;});
