@@ -346,7 +346,7 @@ function refreshEarthViewControls(){
 }
 function clearEarthView(restore=false){
  if(restore&&earthViewBefore){view.lon=earthViewBefore.lon;view.lat=earthViewBefore.lat}
- earthFacing=null;earthViewBefore=null;const axis=$('planetaryEarthAxis');if(axis){axis.hidden=true;for(const k of ['mode','spin','roll','polePa','utc','longitude','latitude'])delete axis.dataset[k]}refreshEarthViewControls()
+ earthFacing=null;earthViewBefore=null;const axis=$('planetaryEarthAxis');if(axis){axis.setAttribute('hidden','');for(const k of ['mode','spin','roll','polePa','utc','longitude','latitude'])delete axis.dataset[k]}refreshEarthViewControls()
 }
 function applyEarthView(){
  if(earthFacing){clearEarthView(true);request();return false}
@@ -354,9 +354,9 @@ function applyEarthView(){
  earthViewBefore={lon:view.lon,lat:view.lat};earthFacing=result;if(result.lon!==null)view.lon=result.lon;view.lat=result.lat;stopWacDetail(false);refreshEarthViewControls();request();return true
 }
 function drawEarthAxis(m){
- const axis=$('planetaryEarthAxis'),api=globalThis.VEarthPlanetaryEarthView;if(!axis||!earthFacing||!api){if(axis)axis.hidden=true;return}
- const a=api.projectAxis(earthFacing,m.radius,{celestialNorthUp:true});if(!a){axis.hidden=true;return}
- axis.setAttribute('viewBox','0 0 '+m.width+' '+m.height);axis.hidden=false;axis.dataset.mode=earthFacing.mode;axis.dataset.spin=earthFacing.spinSense;axis.dataset.roll=String(earthFacing.rollDeg);axis.dataset.polePa=String(a.polePA);axis.dataset.utc=earthFacing.asOfUTC;axis.dataset.longitude=earthFacing.lon===null?'unregistered':String(earthFacing.lon);axis.dataset.latitude=String(earthFacing.lat);
+ const axis=$('planetaryEarthAxis'),api=globalThis.VEarthPlanetaryEarthView;if(!axis||!earthFacing||!api){if(axis)axis.setAttribute('hidden','');return}
+ const a=api.projectAxis(earthFacing,m.radius,{celestialNorthUp:true});if(!a){axis.setAttribute('hidden','');return}
+ axis.setAttribute('viewBox','0 0 '+m.width+' '+m.height);axis.removeAttribute('hidden');axis.dataset.mode=earthFacing.mode;axis.dataset.spin=earthFacing.spinSense;axis.dataset.roll=String(earthFacing.rollDeg);axis.dataset.polePa=String(a.polePA);axis.dataset.utc=earthFacing.asOfUTC;axis.dataset.longitude=earthFacing.lon===null?'unregistered':String(earthFacing.lon);axis.dataset.latitude=String(earthFacing.lat);
  axis.setAttribute('aria-label','Predicted '+earthFacing.spinSense+' rotation, model north pole angle '+a.polePA.toFixed(2)+' degrees, '+earthFacing.spinDirectionNote);
  const nx=m.cx+a.north.x,ny=m.cy+a.north.y,sx=m.cx+a.south.x,sy=m.cy+a.south.y,line=(id,x1,y1,x2,y2)=>{const el=$(id);for(const [k,v] of Object.entries({x1,y1,x2,y2}))el.setAttribute(k,String(v));return el};
  const north=line('axisNorth',m.cx,m.cy,nx,ny),south=line('axisSouth',m.cx,m.cy,sx,sy);north.setAttribute('stroke-dasharray',a.northVisible?'none':'6 5');south.setAttribute('stroke-dasharray',a.northVisible?'6 5':'none');
