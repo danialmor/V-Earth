@@ -7,6 +7,7 @@ mars:{name:'Mars',radius:3389.5,url:'https://assets.science.nasa.gov/content/dam
 const sources={
 moon:[
  {id:'lroc-color',label:'LROC color (2025)',...bodies.moon},
+ {id:'lroc-color-hd',label:'LROC color (2025) · HD 4K',...bodies.moon,url:'https://assets.science.nasa.gov/dynamicimage/assets/science/cds/svs/a000000/a004700/a004720/lroc_color_16bit_srgb_4k.tif?fit=clip&w=4096&h=2048',maxWidth:4096,credit:'NASA SVS · LROC/LOLA · December 2025 color mosaic · NASA 4096 × 2048 JPEG derivative',note:'Opt-in higher resolution visual color mosaic, not a scientific survey. Source is NASA’s 4K TIFF derivative; color corrections and lower-resolution polar albedo fill apply. No native 8K or 3D terrain.'},
  {id:'lroc-2019',label:'LROC color (2019)',...bodies.moon,url:'https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/lroc_color_poles_1k.jpg',credit:'NASA SVS · LROC / LOLA · 2019 color mosaic · 1024 × 512'},
  {id:'wac-gray',label:'LROC WAC grayscale',...trek('Moon','LRO_WAC_Mosaic_Global_303ppd_v02','jpg',256,'NASA/JPL Moon Trek · LRO WAC global mosaic v02','Grayscale optical imagery; global level-1 overview, not full instrument resolution.')},
  {id:'kaguya',label:'Kaguya TC ortho',...trek('Moon','Kaguya_TCortho_Mosaic_Global_4096ppd','png',256,'JAXA SELENE/Kaguya Terrain Camera · NASA/JPL Moon Trek','Orthorectified optical grayscale mosaic; missing/transparent pixels may occur. Global overview, not native instrument resolution.')},
@@ -259,7 +260,7 @@ function pointAt(x,y,lon,lat){
  const a=z*cp*cl-x*sl-y*sp*cl,b=z*cp*sl+x*cl-y*sp*sl,c=z*sp+y*cp;
  return [wrap(Math.atan2(b,a)/radians),Math.asin(clamp(c,-1,1))/radians,z];
 }
-if(typeof module==='object'&&module.exports){module.exports={pointAt,wrap,bodies,renderMetrics,pinchRatio,nextZoom,sources,tileUrls,bodyInfo,roverCards,lunarRoverRows,lunarRoverCards,galleryUrl,normalizePhotos,galleryTypes,classifyCamera,filterGalleryRows,cameraSearchGroups,parsePhotoHighlights,marsPhotojournal,boundedAttempt,validImageBytes,wacOverview,loadImage};return}
+if(typeof module==='object'&&module.exports){module.exports={pointAt,wrap,bodies,renderMetrics,pinchRatio,nextZoom,sources,tileUrls,bodyInfo,roverCards,lunarRoverRows,lunarRoverCards,galleryUrl,normalizePhotos,galleryTypes,classifyCamera,filterGalleryRows,cameraSearchGroups,parsePhotoHighlights,marsPhotojournal,boundedAttempt,validImageBytes,wacOverview,loadImage,textureWidth,trimTextureCache};return}
 const dlg=$('planetaryDialog'),canvas=$('planetaryCanvas'),selector=$('bodySelector'),panel=$('planetaryPanel'),ctx=canvas.getContext('2d',{alpha:false});
 dlg.open=false;const disabledBefore=new Map(),inertBefore=new Map();
 let body=null,bodyKey=null,currentSource=null,texture=null,token=0,frame=0,settle=0;let sourceAbort=null,failedSource=null;const chosenByBody={};const pointers=new Map(),cache=new Map();
@@ -299,6 +300,8 @@ function boundedAttempt(parent,ms,work){
 function validImageBytes(bytes){
  return bytes.length>=8&&((bytes[0]===255&&bytes[1]===216&&bytes[2]===255)||(bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71&&bytes[4]===13&&bytes[5]===10&&bytes[6]===26&&bytes[7]===10))
 }
+function textureWidth(def,w){return Math.min(w,def.maxWidth===4096?4096:2048)}
+function trimTextureCache(cache){let total=0;for(const x of cache.values())total+=x.data.data.byteLength;while(cache.size>3||total>40*1024*1024){const key=cache.keys().next().value,x=cache.get(key);total-=x.data.data.byteLength;cache.delete(key)}}
 function wacOverview(def){
  if(def.id!=='wac-gray')return null;
  return {...def,tiles:def.tiles.replace('/1/{y}/{x}.jpg','/0/{y}/{x}.jpg'),cols:2,rows:1,credit:'NASA/JPL Moon Trek · LRO WAC global mosaic v02 · level-0 overview (512 × 256)',note:'Same grayscale WAC optical mosaic at lower resolution; level-1 source could not complete. Not a substitute map or full instrument resolution.'};
@@ -327,9 +330,10 @@ async function composeTexture(def,signal){
   for(let i=0;i<imgs.length;i++){const img=imgs[i];if(img.naturalWidth!==def.tileSize||img.naturalHeight!==def.tileSize)throw Error('Incorrect tile dimensions');c.drawImage(img,(i%def.cols)*def.tileSize,Math.floor(i/def.cols)*def.tileSize)}
  }else{
   const img=await loadImage(def.url,signal);if(img.naturalWidth<100||Math.abs(img.naturalWidth/img.naturalHeight-2)>.02)throw Error('Unexpected image dimensions');
-  off.width=Math.min(img.naturalWidth,2048);off.height=off.width/2;const c=off.getContext('2d');if(!c)throw Error('Canvas unavailable');c.drawImage(img,0,0,off.width,off.height)
+  if(def.maxWidth===4096&&img.naturalWidth!==4096)throw Error('HD source returned an unexpected resolution');
+  off.width=textureWidth(def,img.naturalWidth);off.height=off.width/2;const c=off.getContext('2d');if(!c)throw Error('Canvas unavailable');c.drawImage(img,0,0,off.width,off.height)
  }
- return off.getContext('2d').getImageData(0,0,off.width,off.height)
+ const data=off.getContext('2d').getImageData(0,0,off.width,off.height);off.width=off.height=1;return data
 }
 async function composeWacMirror(def,signal){
  const url=new URL('data/wac-overview-level0.json?v=1',document.baseURI);
@@ -361,7 +365,7 @@ async function loadTexture(def,signal,onFallback,retry=false){
   }
  }
  if(signal.aborted)throw Error('Request cancelled');
- const result={data,actual};cache.set(def.id,result);while(cache.size>3)cache.delete(cache.keys().next().value);return result
+ const result={data,actual};cache.delete(def.id);cache.set(def.id,result);trimTextureCache(cache);return result
 }
 function showSourceMetadata(def){
  $('planetaryCredit').textContent=def.credit;$('planetaryCredit').href=def.source;$('planetaryNote').textContent=def.note;
