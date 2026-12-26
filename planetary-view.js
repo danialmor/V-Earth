@@ -270,7 +270,8 @@ function wacTileAt(lon,lat,level){
  return {level,x,y,key:level+'/'+y+'/'+x,px:Math.min(255,Math.floor((u-x)*256)),py:Math.min(255,Math.floor((v-y)*256))}
 }
 function wacTileUrl(tile){return 'https://trek.nasa.gov/tiles/Moon/EQ/LRO_WAC_Mosaic_Global_303ppd_v02/1.0.0/default/default028mm/'+tile.key+'.jpg'}
-function wacPlan(metrics,lon,lat,zoom,limit=12){
+function wacPlan(metrics,lon,lat,zoom,limit=12,rollDeg=0){
+ const rotation=rollDeg*Math.PI/180,rc=Math.cos(rotation),rs=Math.sin(rotation);
  if(zoom<2)return {level:1,tiles:[]};
  // Approximate center pixels per degree. Source is ~100 m/pixel, not z8's ~83m native.
  const target=clamp(Math.ceil(Math.log2(metrics.radius*Math.PI/180*360/512)),2,8);
@@ -278,7 +279,7 @@ function wacPlan(metrics,lon,lat,zoom,limit=12){
  for(let level=target;level>=2;level--){
   const seen=new Map();
   for(let j=0;j<=16;j++)for(let i=0;i<=16;i++){
-   const x=(i/16*(metrics.width-1)+.5-metrics.cx)/metrics.radius,y=(metrics.cy-(j/16*(metrics.height-1)+.5))/metrics.radius,p=pointAt(x,y,lon,lat);
+   const sx=(i/16*(metrics.width-1)+.5-metrics.cx)/metrics.radius,sy=(metrics.cy-(j/16*(metrics.height-1)+.5))/metrics.radius,x=sx*rc-sy*rs,y=sx*rs+sy*rc,p=pointAt(x,y,lon,lat);
    if(p){const t=wacTileAt(p[0],p[1],level);seen.set(t.key,t)}
   }
   if(seen.size<=limit)return {level,tiles:[...seen.values()]};
@@ -332,7 +333,38 @@ if(typeof module==='object'&&module.exports){module.exports={pointAt,wrap,bodies
 const dlg=$('planetaryDialog'),canvas=$('planetaryCanvas'),selector=$('bodySelector'),panel=$('planetaryPanel'),ctx=canvas.getContext('2d',{alpha:false});
 dlg.open=false;const disabledBefore=new Map(),inertBefore=new Map();
 let body=null,bodyKey=null,currentSource=null,texture=null,token=0,frame=0,settle=0;let sourceAbort=null,failedSource=null;const chosenByBody={};const pointers=new Map(),cache=new Map();
-const detailCache=new Map(),hostedDetailKeys=new Set();let detailAbort=null,detailEpoch=0,detailSignature='',detailLevel=1,detailText='',detailWanted=false,savedGlobalView=null;
+let earthFacing=null,earthViewBefore=null;const detailCache=new Map(),hostedDetailKeys=new Set();let detailAbort=null,detailEpoch=0,detailSignature='',detailLevel=1,detailText='',detailWanted=false,savedGlobalView=null;
+function earthViewCandidate(){
+ const api=globalThis.VEarthPlanetaryEarthView,key=dlg.open?bodyKey:'earth';if(!api)return {available:false,reason:'Earth-view predictions unavailable.'};
+ if(key!=='earth'&&!currentSource)return {available:false,reason:'Select and load a supported global map first.'};
+ return api.getView(key,currentSource,new Date())
+}
+function refreshEarthViewControls(){
+ const candidate=earthViewCandidate(),active=!!earthFacing&&dlg.open,info=active?earthFacing:candidate;
+ const note=active?info.displayNote+' Predicted pole angle '+info.polePA.toFixed(2)+'° CCW from celestial north; '+info.spinSense+' rotation. '+info.spinDirectionNote+' As of '+info.asOfUTC.slice(0,16).replace('T',' ')+' UTC. '+(info.interpolated?'Interpolated hourly JPL samples.':'Hourly JPL sample.'):'View from Earth: '+candidate.reason;
+ for(const [button,status] of [['bodyEarthView','bodyEarthViewStatus'],['planetaryEarthView','planetaryEarthViewStatus']]){const b=$(button),p=$(status);if(b){b.disabled=!active&&!candidate.available;b.setAttribute('aria-pressed',String(active));b.title=active?'Click again to restore the previous camera orientation':candidate.reason}if(p)p.textContent=note}
+}
+function clearEarthView(restore=false){
+ if(restore&&earthViewBefore){view.lon=earthViewBefore.lon;view.lat=earthViewBefore.lat}
+ earthFacing=null;earthViewBefore=null;const axis=$('planetaryEarthAxis');if(axis){axis.hidden=true;for(const k of ['mode','spin','roll','polePa','utc','longitude','latitude'])delete axis.dataset[k]}refreshEarthViewControls()
+}
+function applyEarthView(){
+ if(earthFacing){clearEarthView(true);request();return false}
+ const result=earthViewCandidate();if(!result.available){refreshEarthViewControls();return false}
+ earthViewBefore={lon:view.lon,lat:view.lat};earthFacing=result;if(result.lon!==null)view.lon=result.lon;view.lat=result.lat;stopWacDetail(false);refreshEarthViewControls();request();return true
+}
+function drawEarthAxis(m){
+ const axis=$('planetaryEarthAxis'),api=globalThis.VEarthPlanetaryEarthView;if(!axis||!earthFacing||!api){if(axis)axis.hidden=true;return}
+ const a=api.projectAxis(earthFacing,m.radius,{celestialNorthUp:true});if(!a){axis.hidden=true;return}
+ axis.setAttribute('viewBox','0 0 '+m.width+' '+m.height);axis.hidden=false;axis.dataset.mode=earthFacing.mode;axis.dataset.spin=earthFacing.spinSense;axis.dataset.roll=String(earthFacing.rollDeg);axis.dataset.polePa=String(a.polePA);axis.dataset.utc=earthFacing.asOfUTC;axis.dataset.longitude=earthFacing.lon===null?'unregistered':String(earthFacing.lon);axis.dataset.latitude=String(earthFacing.lat);
+ axis.setAttribute('aria-label','Predicted '+earthFacing.spinSense+' rotation, model north pole angle '+a.polePA.toFixed(2)+' degrees, '+earthFacing.spinDirectionNote);
+ const nx=m.cx+a.north.x,ny=m.cy+a.north.y,sx=m.cx+a.south.x,sy=m.cy+a.south.y,line=(id,x1,y1,x2,y2)=>{const el=$(id);for(const [k,v] of Object.entries({x1,y1,x2,y2}))el.setAttribute(k,String(v));return el};
+ const north=line('axisNorth',m.cx,m.cy,nx,ny),south=line('axisSouth',m.cx,m.cy,sx,sy);north.setAttribute('stroke-dasharray',a.northVisible?'none':'6 5');south.setAttribute('stroke-dasharray',a.northVisible?'6 5':'none');
+ $('axisNorthLabel').setAttribute('x',String(nx+4));$('axisNorthLabel').setAttribute('y',String(ny-4));$('axisNorthLabel').textContent=a.northVisible?'N':'N (hidden)';
+ $('axisSouthLabel').setAttribute('x',String(sx+4));$('axisSouthLabel').setAttribute('y',String(sy-4));$('axisSouthLabel').textContent=a.northVisible?'S (hidden)':'S';
+ const tx=a.spinTangent.x,ty=a.spinTangent.y,delta=Math.min(45,Math.min(m.width,m.height)*.09),offset=Math.min(30,m.radius*.12),ax=m.cx-ty*offset,ay=m.cy+tx*offset,ex=ax+tx*delta,ey=ay+ty*delta;
+ line('axisSpinLine',ax-tx*delta,ay-ty*delta,ex,ey);const head=Math.min(9,delta*.3);$('axisSpinHead').setAttribute('points',ex+','+ey+' '+(ex-tx*head-ty*head*.6)+','+(ey-ty*head+tx*head*.6)+' '+(ex-tx*head+ty*head*.6)+','+(ey-ty*head-tx*head*.6));
+}
 function readout(){
  const label=currentSource?.geo?'Center · '+Math.abs(view.lat).toFixed(2)+'° '+(view.lat<0?'S':'N')+' · '+Math.abs(view.lon).toFixed(2)+'° '+(view.lon<0?'W':'E'):'Texture center · geographic registration not verified';
  $('planetaryCoordinates').textContent=label+' · '+view.zoom.toFixed(2)+'×'+(regionalSource(currentSource?.id)&&detailText?' · '+detailText:'');
@@ -342,15 +374,15 @@ function draw(low=false){
  const rect=canvas.getBoundingClientRect();if(rect.width<2||rect.height<2)return;
  const m=renderMetrics(rect.width,rect.height,view.zoom,low,devicePixelRatio),{width,height,cx,cy,radius:r}=m;
  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
- const img=ctx.createImageData(width,height),buf=img.data,w=texture.width,h=texture.height,pixels=texture.data;
+ const img=ctx.createImageData(width,height),buf=img.data,w=texture.width,h=texture.height,pixels=texture.data,roll=(earthFacing?.rollDeg||0)*radians,rc=Math.cos(roll),rs=Math.sin(roll);
  const detailLevels=new Set([...detailCache.keys()].map(k=>Number(k.split('/')[0]))),p=view.lat*radians,l=view.lon*radians,cl=Math.cos(l),sl=Math.sin(l),cp=Math.cos(p),sp=Math.sin(p);
- for(let j=0;j<height;j++){const y=(cy-j-.5)/r;for(let i=0;i<width;i++){const x=(i+.5-cx)/r,q=x*x+y*y,di=(j*width+i)*4;buf[di+3]=255;if(q>1){buf[di]=4;buf[di+1]=8;buf[di+2]=14;continue}
+ for(let j=0;j<height;j++){const sy=(cy-j-.5)/r;for(let i=0;i<width;i++){const sx=(i+.5-cx)/r,x=sx*rc-sy*rs,y=sx*rs+sy*rc,q=x*x+y*y,di=(j*width+i)*4;buf[di+3]=255;if(q>1){buf[di]=4;buf[di+1]=8;buf[di+2]=14;continue}
  const z=Math.sqrt(1-q),a=z*cp*cl-x*sl-y*sp*cl,b=z*cp*sl+x*cl-y*sp*sl,c=z*sp+y*cp;
  const longitude=Math.atan2(b,a)/radians,latitude=Math.asin(clamp(c,-1,1))/radians,u=Math.floor((longitude/360+.5)*w)%w,v=clamp(Math.floor((.5-latitude/180)*h),0,h-1);let si=(v*w+(u+w)%w)*4,srcPixels=pixels;
  if(detailWanted&&regionalSource(currentSource?.id)&&detailLevel>=2&&detailCache.size&&(currentSource.id!=='nac-apollo17'||inNacBounds(longitude,latitude))){const sub=wacPixel(detailCache,detailLevel,longitude,latitude,detailLevels);if(sub){srcPixels=sub[0];si=sub[1]}}
  // Subtle synthetic limb shading only; no simulated solar phase.
  if(srcPixels[si+3]<128){buf[di]=24;buf[di+1]=33;buf[di+2]=44;continue}const shade=.68+.32*z;buf[di]=srcPixels[si]*shade;buf[di+1]=srcPixels[si+1]*shade;buf[di+2]=srcPixels[si+2]*shade;
- }}ctx.putImageData(img,0,0);readout();if(!low&&detailWanted&&regionalSource(currentSource?.id))updateWacDetail(m);
+ }}ctx.putImageData(img,0,0);drawEarthAxis(m);readout();if(!low&&detailWanted&&regionalSource(currentSource?.id))updateWacDetail(m);
 }
 function request(low=false){if(low&&detailAbort)stopWacDetail(false);cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>draw(low));clearTimeout(settle);if(low)settle=setTimeout(()=>draw(false),140)}
 function stopWacDetail(clear=false){++detailEpoch;detailAbort?.abort();detailAbort=null;detailSignature='';detailText='';if(clear){detailCache.clear();if(typeof hostedDetailKeys!=='undefined')hostedDetailKeys.clear();detailLevel=1}}
@@ -362,7 +394,7 @@ async function fetchWacTile(t,signal){
  const off=document.createElement('canvas');off.width=off.height=256;const c=off.getContext('2d');if(!c)throw Error('Canvas unavailable');c.drawImage(img,0,0);const data=c.getImageData(0,0,256,256).data;off.width=off.height=1;return {data,hosted}
 }
 function updateWacDetail(m){
- const nac=currentSource?.id==='nac-apollo17',base=(nac?nacPlan:wacPlan)(m,view.lon,view.lat,view.zoom),plan=nac?nacPreferredPlan(m,view.lon,view.lat,view.zoom,base):base;
+ const nac=currentSource?.id==='nac-apollo17',base=nac?nacPlan(m,view.lon,view.lat,view.zoom):wacPlan(m,view.lon,view.lat,view.zoom,12,typeof earthFacing!=='undefined'&&earthFacing?earthFacing.rollDeg:0),plan=nac?nacPreferredPlan(m,view.lon,view.lat,view.zoom,base):base;
  detailLevel=plan.level;
  const signature=plan.level+':'+plan.tiles.map(t=>t.key).sort().join(',');
  if(signature===detailSignature)return;
@@ -381,9 +413,9 @@ function updateWacDetail(m){
   await Promise.all(Array.from({length:Math.min(4,missing.length)},worker))
  }).catch(()=>{}).finally(()=>{if(epoch!==detailEpoch)return;detailAbort=null;loading=false;update();if(loaded<plan.tiles.length){detailText+=' · Retry for missing tiles';readout()}})
 }
-function reset(){if(currentSource?.id==='nac-apollo17')Object.assign(view,nacHome);else{view.lon=view.lat=0;view.zoom=1}request()}
+function reset(){clearEarthView(false);if(currentSource?.id==='nac-apollo17')Object.assign(view,nacHome);else{view.lon=view.lat=0;view.zoom=1}request()}
 function zoom(f){view.zoom=nextZoom(view.zoom,f,regionalMaxZoom(currentSource?.id));request(true)}
-function drag(dx,dy){const scale=150/(Math.min(canvas.clientWidth,canvas.clientHeight)*view.zoom);view.lon=wrap(view.lon-dx*scale);view.lat=clamp(view.lat+dy*scale,-89,89);request(true)}
+function drag(dx,dy){if(earthFacing)clearEarthView(false);const scale=150/(Math.min(canvas.clientWidth,canvas.clientHeight)*view.zoom);view.lon=wrap(view.lon-dx*scale);view.lat=clamp(view.lat+dy*scale,-89,89);request(true)}
 // Each attempt has a wall-clock deadline, including body and decode; a newer selection aborts it.
 function boundedAttempt(parent,ms,work){
  return new Promise((resolve,reject)=>{
@@ -482,10 +514,10 @@ async function loadTexture(def,signal,onFallback,retry=false){
 }
 function showSourceMetadata(def){
  $('planetaryCredit').textContent=def.credit;$('planetaryCredit').href=def.source;$('planetaryNote').textContent=def.note;
- $('planetarySource').value=def.id;readout()
+ $('planetarySource').value=def.id;refreshEarthViewControls();readout()
 }
 async function selectSource(id,initial=false,retry=false){
- const key=bodyKey,def=sources[key]?.find(x=>x.id===id);if(!def)return;if(typeof regionalMaxZoom==='function'&&typeof view!=='undefined'){if(id==='nac-apollo17'&&currentSource?.id!=='nac-apollo17'){savedGlobalView={...view};Object.assign(view,nacHome)}else if(id!=='nac-apollo17'&&currentSource?.id==='nac-apollo17'&&savedGlobalView){Object.assign(view,savedGlobalView);savedGlobalView=null}view.zoom=Math.min(view.zoom,regionalMaxZoom(id))}
+ const key=bodyKey,def=sources[key]?.find(x=>x.id===id);if(!def)return;if(typeof clearEarthView==='function'&&currentSource?.id!==id)clearEarthView(false);if(typeof regionalMaxZoom==='function'&&typeof view!=='undefined'){if(id==='nac-apollo17'&&currentSource?.id!=='nac-apollo17'){savedGlobalView={...view};Object.assign(view,nacHome)}else if(id!=='nac-apollo17'&&currentSource?.id==='nac-apollo17'&&savedGlobalView){Object.assign(view,savedGlobalView);savedGlobalView=null}view.zoom=Math.min(view.zoom,regionalMaxZoom(id))}
  if(typeof stopWacDetail==='function'){detailWanted=regionalSource(id);stopWacDetail(!detailWanted||currentSource?.id!==id)}sourceAbort?.abort();const abort=new AbortController();sourceAbort=abort;failedSource=null;
  const t=++token;$('planetaryStatus').textContent='Loading '+def.label+'…'+(texture?' Keeping current image.':'');$('planetaryStatus').hidden=false;
  try{if(!ctx)throw Error('Canvas unavailable');const result=await loadTexture(def,abort.signal,(stage,preview)=>{
@@ -517,9 +549,7 @@ function roverRows(list,rows,cards){
   row.append(figure,power,story)
  })
 }
-function refreshBodyFacts(){if(!bodyKey||!globalThis.VEarthPlanetaryFacts)return;for(const id of ['planetaryMapFacts','planetaryInfoFactsCards']){const host=$(id);if(host)globalThis.VEarthPlanetaryFacts.render(host,bodyKey)}}
 function renderInfo(){
- refreshBodyFacts();
  const info=bodyInfo[bodyKey];$('planetaryInfoTitle').textContent=body.name+' · Info';$('planetaryInfoFacts').textContent=(body.classification?body.classification+' · ':'')+'Reference radius '+body.radius.toLocaleString('en-US')+' km. '+info.facts;$('planetaryInfoSource').href=info.factsUrl;
  $('planetaryRoversSection').hidden=!(bodyKey==='moon'||bodyKey==='mars');if(bodyKey==='moon'||bodyKey==='mars'){$('planetaryRoverHeading').textContent=bodyKey==='moon'?'Selected lunar surface robots':'Martian surface rovers';$('planetaryRoverCount').textContent=bodyKey==='moon'?'Selected documented successful robotic mobility missions. Not an exhaustive count; excludes human-driven Apollo vehicles. Status is dated and based on linked agency records.':info.roverText;roverRows($('planetaryRovers'),bodyKey==='moon'?lunarRoverRows:info.rovers,bodyKey==='moon'?lunarRoverCards:roverCards)}else{$('planetaryRovers').replaceChildren();$('planetaryRoverCount').textContent=''}missionRows($('planetaryMissions'),info.milestones);missionRows($('planetaryFailures'),info.failures);$('planetaryFailures').parentElement.hidden=!info.failures.length
 }
@@ -547,7 +577,7 @@ async function loadHighlights(force=false){
  finally{clearTimeout(timeout)}
 }
 function setPlanetPanel(mode){
- if(mode==='map'||mode==='info')refreshBodyFacts();
+ if(mode==='map'||mode==='info')refreshEarthViewControls();
  if(mode==='gallery'&&bodyKey!=='mars')mode='map';const info=mode==='info',gallery=mode==='gallery';panel.hidden=mode!=='map';$('planetaryInfoPanel').hidden=!info;$('planetaryGalleryPanel').hidden=!gallery;
  if(!gallery)stopGallery();else{loadGallery(0);loadHighlights();clearInterval(galleryTimer);galleryTimer=setInterval(()=>{if(document.visibilityState==='visible'&&galleryPage===0)loadGallery(0)},300000)}
  document.documentElement.dataset.planetPanel=mode;$('mapPanelToggle').setAttribute('aria-expanded',String(mode==='map'));$('infoPanelToggle').setAttribute('aria-expanded',String(info));$('planetaryGalleryToggle').setAttribute('aria-expanded',String(gallery))
@@ -574,13 +604,13 @@ function close(){
  for(const [el,v] of panelAriaBefore){if(v===null)el.removeAttribute('aria-expanded');else el.setAttribute('aria-expanded',v)}panelAriaBefore.clear();
  for(const [el,v] of disabledBefore)el.disabled=v;disabledBefore.clear();
  for(const [el,v] of inertBefore)el.inert=v;inertBefore.clear();
- selector.value='earth';$('planetaryBody').value='earth';window.VEarthGlobalTabs?.syncBodies();$('bodiesPanelToggle').focus();
+ selector.value='earth';$('planetaryBody').value='earth';clearEarthView(false);window.VEarthGlobalTabs?.syncBodies();$('bodiesPanelToggle').focus();
  // Give the existing Cesium viewer its original viewport back (no changed camera or Earth state).
  window.dispatchEvent(new Event('resize')); 
 }
 selector.addEventListener('change',()=>{if(selector.value==='earth')close();else open(selector.value)});
 $('planetaryBody').onchange=()=>{if($('planetaryBody').value==='earth')close();else open($('planetaryBody').value)};
-$('planetaryClose').onclick=close;$('planetaryInfoClose').onclick=close;$('planetaryInfoMap').onclick=()=>setPlanetPanel('map');$('planetarySource').onchange=()=>selectSource($('planetarySource').value);$('planetaryReset').onclick=reset;$('planetaryPlus').onclick=()=>zoom(1.2);$('planetaryMinus').onclick=()=>zoom(1/1.2);$('planetaryRetry').onclick=()=>selectSource(failedSource||$('planetarySource').value,false,true);
+$('bodyEarthView').onclick=applyEarthView;$('planetaryEarthView').onclick=applyEarthView;$('planetaryClose').onclick=close;$('planetaryInfoClose').onclick=close;$('planetaryInfoMap').onclick=()=>setPlanetPanel('map');$('planetarySource').onchange=()=>selectSource($('planetarySource').value);$('planetaryReset').onclick=reset;$('planetaryPlus').onclick=()=>zoom(1.2);$('planetaryMinus').onclick=()=>zoom(1/1.2);$('planetaryRetry').onclick=()=>selectSource(failedSource||$('planetarySource').value,false,true);
 
 canvas.addEventListener('pointerdown',e=>{try{canvas.setPointerCapture(e.pointerId)}catch(_){}pointers.set(e.pointerId,[e.clientX,e.clientY]);e.preventDefault()});
 canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const old=pointers.get(e.pointerId),other=[...pointers].find(([id])=>id!==e.pointerId)?.[1];pointers.set(e.pointerId,[e.clientX,e.clientY]);if(other){const a=Math.hypot(old[0]-other[0],old[1]-other[1]),b=Math.hypot(e.clientX-other[0],e.clientY-other[1]);zoom(pinchRatio(a,b))}else drag(e.clientX-old[0],e.clientY-old[1]);e.preventDefault()});
@@ -593,5 +623,5 @@ panel.addEventListener('keydown',e=>{if(e.key==='Escape')close();e.stopPropagati
 for(const [id,mode] of [['mapPanelToggle','map'],['infoPanelToggle','info'],['planetaryGalleryToggle','gallery']])$(id).addEventListener('click',e=>{if(!dlg.open)return;e.preventDefault();e.stopImmediatePropagation();setPlanetPanel(mode)},true);
 $('planetaryGalleryRover').onchange=()=>{clearPhoto();loadGallery(0)};$('planetaryGalleryCamera').onchange=()=>{clearPhoto();loadGallery(0)};$('planetaryGalleryRefresh').onclick=()=>{loadGallery(0);loadHighlights(true)};$('planetaryGalleryPrev').onclick=()=>loadGallery(Math.max(0,galleryPage-1));$('planetaryGalleryNext').onclick=()=>loadGallery(galleryPage+1);$('planetaryPhotoBack').onclick=clearPhoto;$('planetaryGalleryMap').onclick=()=>setPlanetPanel('map');$('planetaryGalleryPanel').addEventListener('keydown',e=>{if(e.key==='Escape')setPlanetPanel('map');e.stopPropagation()});
 if(typeof ResizeObserver==='function')new ResizeObserver(()=>request()).observe(dlg);
-window.addEventListener('resize',()=>request());window.VertexPlanetary={open,close};
+window.addEventListener('resize',()=>request());window.VertexPlanetary={open,close,applyEarthView,refreshEarthViewControls,getEarthView:()=>earthFacing?{...earthFacing}:null};
 })();
