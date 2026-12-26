@@ -1,0 +1,15 @@
+name: Camera metadata and Photojournal probe
+on:
+  push:
+    branches: [feature/mars-camera-filters-0546]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          node <<'JS'
+          const q='https://mars.nasa.gov/rss/api/?feed=raw_images&category=';
+          (async()=>{for(const category of ['mars2020','msl']){for(const arg of ['','&af='+encodeURIComponent(category==='msl'?'MAHLI':'MCZ_LEFT') ,'&search='+encodeURIComponent(category==='msl'?'MAHLI':'MCZ_LEFT'),'&search='+encodeURIComponent(category==='msl'?'MAHLI|MAST_LEFT':'MCZ_LEFT|MCZ_RIGHT'),'&condition_1='+encodeURIComponent(category==='msl'?'MAHLI:camera:in':'MCZ_LEFT:camera:in')]){try{const u=q+category+'&feedtype=json&ver=1.2&num=4&page=0&order=sol+desc'+arg;const r=await fetch(u,{headers:{Origin:'https://danialmor.github.io'},signal:AbortSignal.timeout(20000)});const j=await r.json();console.log(category,arg,r.status,r.headers.get('access-control-allow-origin'),JSON.stringify(j.images?.map(x=>[x.camera?.instrument,x.sol])),Object.keys(j),j.total,j.more,j.total_results)}catch(e){console.log(category,arg,String(e))}}}const r=await fetch('https://science.nasa.gov/feed/photojournal/gallery/mars/',{headers:{Origin:'https://danialmor.github.io'},signal:AbortSignal.timeout(20000)});const v=await r.text();console.log('Photojournal',r.status,r.headers.get('access-control-allow-origin'),r.headers.get('content-type'),v.length,v.slice(0,6000));})().catch(console.error)
+          JS
