@@ -18,6 +18,13 @@ jobs:
       - run: node tests/active-tabs.cjs
       - run: node universe-view.test.cjs
       - run: node tests/nasa-news.cjs
+      - name: Confirm current NASA News official feed access
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict');
+          const {SOURCES,parsePosts}=require('./nasa-news.js');
+          (async()=>{let good=0;for(const s of SOURCES){try{const r=await fetch(s.url,{headers:{Origin:'https://danialmor.github.io'},signal:AbortSignal.timeout(20000),redirect:'error'});assert(r.ok);assert(['*','https://danialmor.github.io'].includes(r.headers.get('access-control-allow-origin')));const data=await r.text();assert(data.length<1000000);if(s.kind==='json')assert(parsePosts(JSON.parse(data),s.label).length>0);else assert(/<rss[\s>]/i.test(data)&&/<item[\s>]/i.test(data));console.log(s.label,'verified public feed',data.length,'characters');good++}catch(e){console.warn(s.label,'unavailable:',e.message)}}assert(good>0,'All NASA news feeds unavailable')})().catch(e=>{console.error(e);process.exitCode=1})
+          JS
       - name: Confirm official image responses
         run: |
           node <<'JS'
