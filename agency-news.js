@@ -85,7 +85,8 @@ function readSaved(storage,at=Date.now()){try{let raw=storage?.getItem(CACHE_KEY
 function saveState(storage,x){try{let raw=JSON.stringify({...x,items:validSavedItems(x.items)});if(raw.length<=CACHE_LIMIT)storage?.setItem(CACHE_KEY,raw)}catch{}}
 function mount({agencyId,panel,viewport,onClose=()=>{},fetcher=(...a)=>globalThis.fetch(...a),now=()=>Date.now(),Parser,storage=defaultStorage()}){
  const agency=AGENCIES.find(s=>s.id===String(agencyId).toLowerCase());if(!agency||!panel||!viewport)throw Error('Agency News requires valid agency, panel and viewport');
- const doc=panel.ownerDocument;let active=false,destroyed=false,include=false,pending=null,lastAttempt=0,checkedAt=SNAPSHOT_AT,live=false,failed=false,landing=null,reader=null,views=[],limit=6,failedImages=new Set();
+ const defaultText=['roscosmos','cnsa','isro'].includes(agency.id);
+ const doc=panel.ownerDocument;let active=false,destroyed=false,include=false,includePreference=null,pending=null,lastAttempt=0,checkedAt=SNAPSHOT_AT,live=false,failed=false,landing=null,reader=null,views=[],limit=6,failedImages=new Set();
  const own=SNAPSHOT.filter(x=>x.source===agency.id),cache=new Map(WEBB_SNAPSHOT.map(x=>[x.image.page,x.image]));let partner=agency.partner?WEBB_SNAPSHOT:[];
  const saved=agency.partner?readSaved(storage,now()):null;if(saved){partner=saved.items;lastAttempt=saved.lastAttempt;checkedAt=saved.checkedAt;live=false;failed=saved.failed;}
  const label=id=>id===WEBB.id?WEBB.label:agency.label, dateLabel=x=>x.published.length===10?x.published:x.published.replace('T',' ').replace(/:\d\d\.\d+Z$/,' UTC'),listAll=()=>merge([own,partner]);
@@ -97,22 +98,43 @@ function mount({agencyId,panel,viewport,onClose=()=>{},fetcher=(...a)=>globalThi
  function controls(parent,wide){
   let h=e('div',undefined,'display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between');h.append(e(wide?'h1':'strong',agency.label+' News','margin:0'));
   if(wide&&agency.partner)h.append(button('Refresh',refresh));parent.append(h,e('p',agency.full+' · '+agency.language,'margin:0;font-size:13px'));
-  let l=e('label',undefined,'display:flex;align-items:center;min-height:44px;gap:8px;flex-wrap:wrap');let cb=e('input');cb.type='checkbox';cb.checked=include;cb.addEventListener('change',()=>{include=cb.checked;limit=6;render()});l.append(cb,e('span','Include news without images'));parent.append(l);
+  let l=e('label',undefined,'display:flex;align-items:center;min-height:44px;gap:8px;flex-wrap:wrap');let cb=e('input');cb.type='checkbox';cb.checked=include;cb.addEventListener('change',()=>{includePreference=cb.checked;limit=6;render()});l.append(cb,e('span','Include news without images'));parent.append(l);
   let status=e('p',undefined,'font-size:12px;line-height:1.55;margin:0');status.setAttribute('role','status');let list=e('div',undefined,wide?'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;min-width:0':'display:grid;gap:12px;min-width:0');
-  let more=button('Show more loaded stories',()=>{limit+=6;render()});parent.append(status,list,more,link('Official '+agency.label+' news / archive',agency.official));
+  let availability=e('div',undefined,'display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;padding:12px;border:1px solid rgba(140,160,185,.45);border-radius:12px;line-height:1.55');availability.setAttribute('role','status');let more=button('Show more loaded stories',()=>{limit+=6;render()});parent.append(availability,status,list,more);
   if(agency.partner)parent.append(link('Official Webb partnership releases',WEBB.official));
-  views.push({parent,cb,status,list,more});
+  views.push({parent,cb,status,list,more,availability});
  }
  function figure(x,fail){if(!x.image||failedImages.has(x.image.url))return null;let fig=e('figure',undefined,'margin:0;min-width:0'),img=e('img');img.src=x.image.url;img.alt=x.title;img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.style.cssText='display:block;width:100%;max-height:58vh;object-fit:contain;background:#08121f;border-radius:8px';img.addEventListener('error',()=>{failedImages.add(x.image.url);fig.remove();fail?.()},{once:true});let caption=e('figcaption',x.image.credit+' · '+x.image.license,'font-size:11px;line-height:1.5;overflow-wrap:anywhere');caption.append(e('br'),link('Image source',x.image.page),e('span',' · '),link('Reuse terms',x.image.policy));fig.append(img,caption);return fig}
  function preview(x){if(reader)reader.remove();if(landing)landing.hidden=true;reader=e('article',undefined,overlayCss);reader.setAttribute('aria-label',agency.label+' article preview');let inner=e('div',undefined,'display:grid;gap:14px;max-width:1000px;margin:auto;min-width:0');let b=button('← Back to news',()=>{reader?.remove();reader=null;if(landing)landing.hidden=false;else showLanding()});inner.append(b,e('h1',x.title,'margin:0;font-size:clamp(22px,3vw,34px);line-height:1.25'),e('small',label(x.source)+' · '+dateLabel(x)+' · '+x.language+' · '+x.kind));let f=figure(x);if(f)inner.append(f);inner.append(e('p',x.summary||'No short excerpt available.','font-size:17px;line-height:1.6'),link('Read original on '+label(x.source),x.url),e('small','Brief preview only; open the source for the full article.'));reader.append(inner);viewport.append(reader);b.focus()}
  function showLanding(){if(destroyed)return;if(reader){reader.remove();reader=null}if(!landing){landing=e('section',undefined,overlayCss);landing.setAttribute('aria-label',agency.label+' News main viewport');viewport.append(landing);controls(landing,true)}landing.hidden=false;render()}
  function closeOverlays(){reader?.remove();reader=null;if(landing){views=views.filter(v=>v.parent!==landing);landing.remove();landing=null}}
  function closeReader(){closeOverlays();onClose()}
- function card(x){let c=e('article',undefined,'border:1px solid rgba(140,160,185,.3);border-radius:12px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;overflow-wrap:anywhere');if(x.highlight)c.append(e('small','V-Earth editorial selection · not a popularity ranking','font-weight:600;color:inherit'));c.append(button(x.title,()=>preview(x)),e('small',label(x.source)+' · '+dateLabel(x)+' · '+x.language+' · '+x.kind));let f=figure(x,()=>{if(!include)render()});if(f)c.append(f);if(x.summary)c.append(e('p',x.summary,'font-size:13px;line-height:1.55;margin:0'));c.append(link('Read original',x.url));return c}
- function render(){let rows=listAll().filter(x=>include||(x.image&&!failedImages.has(x.image.url)));let message=agency.note+' Source checked '+SNAPSHOT_AT+'. ';if(agency.partner)message+=pending?'Checking joint Webb feed. ':('Webb partnership: '+(live?'live':'saved snapshot')+', checked '+checkedAt+(failed?'; currently unavailable. ':'. '));message+='Chronological order, newest first. '+(agency.partner?'Older loaded entries are shown locally; source archive links provide additional history.':'No live or complete historical archive claimed here.');for(let v of views){v.cb.checked=include;v.status.textContent=message;v.list.replaceChildren();if(!rows.length)v.list.append(e('p',include?(own.length?'No verified stories available.':'No dated article could be verified; see the official source link.'):'No stories with verified reusable images. Enable “Include news without images” for available dated links.'));for(let x of rows.slice(0,limit))v.list.append(card(x));v.more.hidden=rows.length<=limit}}
+ function card(x){let c=e('article',undefined,'border:1px solid rgba(140,160,185,.3);border-radius:12px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;overflow-wrap:anywhere');if(x.highlight)c.append(e('small','V-Earth editorial selection · not a popularity ranking','font-weight:600;color:inherit'));c.append(button(x.title,()=>preview(x)),e('small',label(x.source)+' · '+dateLabel(x)+' · '+x.language+' · '+x.kind));let f=figure(x,()=>{render()});if(f)c.append(f);if(x.summary)c.append(e('p',x.summary,'font-size:13px;line-height:1.55;margin:0'));c.append(link('Read original',x.url));return c}
+ function render(){
+  const all=listAll(),images=all.filter(x=>x.image&&!failedImages.has(x.image.url)),hasImages=images.length>0;
+  // User-selected defaults: show text in Russia, China and India; other agencies stay image-first.
+  include=includePreference===null?defaultText:includePreference;
+  const rows=include?all:images;
+  let message=agency.note+' Source checked '+SNAPSHOT_AT+'. ';
+  if(agency.partner)message+=pending?'Checking joint Webb feed. ':('Webb partnership: '+(live?'live':'saved snapshot')+', checked '+checkedAt+(failed?'; currently unavailable. ':'. '));
+  message+='Chronological order, newest first. '+(agency.partner?'Older loaded entries are shown locally; source archive links provide additional history.':'No live or complete historical archive claimed here.');
+  for(let v of views){
+   v.cb.checked=include;v.status.textContent=message;
+   v.availability.replaceChildren();
+   const heading=!all.length?'Official source only':(!hasImages?(include?'No reusable images available — showing text news':'Text news hidden by your filter'):images.length+' image-bearing '+(images.length===1?'story':'stories')+' · '+all.length+' verified '+(all.length===1?'entry':'entries'));
+   v.availability.append(e('strong',heading));
+   if(!all.length)v.availability.append(e('p',agency.note,'margin:0'));
+   else if(!hasImages)v.availability.append(e('p',include?'All verified stories remain readable below. Images are not embedded without confirmed reuse rights or while unavailable.':'Enable “Include news without images” to show the verified articles.','margin:0'));
+   v.availability.append(link('Official '+agency.label+' news / archive',agency.official));
+   v.list.replaceChildren();
+   if(!rows.length&&all.length)v.list.append(e('p','No image-bearing stories match this filter. Turn on text news to see available entries.'));
+   for(let x of rows.slice(0,limit))v.list.append(card(x));
+   v.more.hidden=rows.length<=limit;
+  }
+ }
  async function refresh(){if(destroyed||!agency.partner)return;if(pending)return pending;lastAttempt=now();failed=false;let task=loadSource(WEBB,fetcher,Parser,cache).then(rows=>{if(!destroyed){partner=rows.map(x=>({...x,language:'English',kind:'live',highlight:false}));live=true;checkedAt=new Date(now()).toISOString()}}).catch(()=>{if(!destroyed){failed=true;live=false;partner=partner.map(x=>({...x,kind:x.kind==='live'?'saved snapshot':x.kind}))}}).finally(()=>{pending=null;if(!destroyed){saveState(storage,{items:partner,lastAttempt,checkedAt,failed});render()}});pending=task;render();return task}
   function activate(){if(destroyed)return;if(active){showLanding();return}active=true;if(agency.partner){let latest=readSaved(storage,now());if(latest&&latest.lastAttempt>lastAttempt){partner=latest.items;lastAttempt=latest.lastAttempt;checkedAt=latest.checkedAt;failed=latest.failed;live=false}}showLanding();if(agency.partner&&(!lastAttempt||now()-lastAttempt>=INTERVAL))refresh()}
- function deactivate(){active=false;closeOverlays()}
+ function deactivate(){active=false;if(defaultText)includePreference=null;closeOverlays()}
  controls(root,false);render();
  return {activate,deactivate,refresh,showLanding,closeReader,destroy(){destroyed=true;deactivate();root.remove()},getState(){return {agencyId:agency.id,active,include,live,failed,items:listAll().map(x=>({...x,image:x.image?{...x.image}:null})),checkedAt}}}
 }
