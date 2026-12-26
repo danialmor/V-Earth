@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {sources,textureWidth,trimTextureCache}=require('../planetary-view.js');
+const hd=sources.moon.find(x=>x.id==='lroc-color-hd'),regular=sources.moon.find(x=>x.id==='lroc-color');
+assert(hd.url.includes('lroc_color_16bit_srgb_4k.tif?'));assert(hd.credit.includes('4096 × 2048'));
+assert.equal(sources.moon[0].id,'lroc-color','HD remains opt-in');
+assert.equal(textureWidth(hd,4096),4096);assert.equal(textureWidth(hd,8192),4096);assert.equal(textureWidth(regular,4096),2048);
+const size=n=>({data:{data:{byteLength:n*1024*1024}}});
+const cache=new Map([['old',size(8)],['older',size(8)],['hd',size(32)]]);
+trimTextureCache(cache);assert.deepEqual([...cache.keys()],['older','hd']);
+cache.set('another',size(8));trimTextureCache(cache);assert.deepEqual([...cache.keys()],['hd','another']);
+cache.set('small',size(2));trimTextureCache(cache);assert.equal(cache.has('hd'),false);assert.equal(cache.size,2);
+console.log('PASS: opt-in 4K source, 4096 cap, 40 MiB bounded cache');
