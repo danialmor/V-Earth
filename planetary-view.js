@@ -116,6 +116,100 @@ const roverCards=[
   "extraPhoto": "https://www.cnsa.gov.cn/english/n6465652/n6465653/c6840321/content.html"
  }
 ];
+const lunarRoverRows=[["1970","Lunokhod 1 · USSR","Mission ended October 1971.","https://science.nasa.gov/image-article/apod-1999-january-09-lunokhod-moon-robot/"],["1973","Lunokhod 2 · USSR","Mission ended June 1973.","https://lroc.im-ldi.com/images/699?language=english"],["2013","Yutu · China","Mobility failed January 2014; data continued afterward.","https://www.cnsa.gov.cn/english/n6465652/n6465653/c6480085/content.html"],["2019","Yutu-2 · China","Operations confirmed in January 2023; latest current status not verified.","https://english.cas.cn/newsroom/news--archives/2023/cas-in-media/202301/t20230128_1126651.shtml"],["2023","Pragyan · India","One lunar-day mission completed; sleep mode September 2023.","https://www.isro.gov.in/ISRO_EN/Chandrayaan3.html?timeline=timeline"],["2024","LEV-1 · Japan","Surface demonstration completed.","https://darts.isas.jaxa.jp/en/missions/slim"],["2024","LEV-2 / SORA-Q · Japan","Surface demonstration completed.","https://www.ihub-tansa.jaxa.jp/english/LEV2_en.html"],["2024","Chang’e-6 mini rover · China","Autonomous photography demonstrated June 2024.","https://www.cnsa.gov.cn/english/n6465652/n6465653/c10546977/content.html"]];
+const lunarRoverCards=[
+ {
+  "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Soviet_moonrover.JPG/330px-Soviet_moonrover.JPG",
+  "photo": "https://commons.wikimedia.org/wiki/File:Soviet_moonrover.JPG",
+  "credit": "Design reference: museum mock-up photo (not flight rover) · Petar Milošević · CC BY-SA 3.0",
+  "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "extraPhoto": "https://lroc.im-ldi.com/images/402",
+  "extraLabel": "Actual rover orbital photograph ↗",
+  "power": "Solar cells in the hinged lid supplied electricity.",
+  "powerUrl": "https://ntrs.nasa.gov/api/citations/20000025059/downloads/20000025059.pdf",
+  "story": "First successful uncrewed rover on another world. Explored Mare Imbrium over 322 Earth days; after September 1971 lunar night, communications failed. A retroreflector remains usable as a passive target.",
+  "storyUrl": "https://lroc.im-ldi.com/images/402"
+ },
+ {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Lunokhod-2_model.jpg",
+  "photo": "https://commons.wikimedia.org/wiki/File:Lunokhod.jpg",
+  "credit": "Design reference: exhibition model photo (not flight rover) · HPH · CC BY-SA 3.0",
+  "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "extraPhoto": "https://lroc.im-ldi.com/images/699?language=english",
+  "extraLabel": "Actual rover orbital photograph ↗",
+  "power": "Solar cells and rechargeable batteries.",
+  "powerUrl": "https://ntrs.nasa.gov/api/citations/20220018433/downloads/Survive%20the%20Night%20Dust%20Presentation%20-dec2022%20-%20v4.pdf",
+  "story": "Second Soviet rover explored the Le Monnier region and measured geology, soil properties and radiation. Operations ended June 1973 following rover failure; precise mechanism not asserted here.",
+  "storyUrl": "https://lroc.im-ldi.com/images/699?language=english"
+ },
+ {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/5/55/Yutu_rover.jpg",
+  "photo": "https://commons.wikimedia.org/wiki/File:Yutu_rover.jpg",
+  "credit": "Actual surface photo · Science and Application Center for Moon and Deep Space Exploration / IHEP CAS · CC BY 4.0 · cropped from published figure",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "extraPhoto": "https://doi.org/10.1093/nsr/nwx141",
+  "extraLabel": "Original research figure ↗",
+  "power": "Solar panels supplied electrical energy.",
+  "powerUrl": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/l/LROC_rovers_of_the_solar_system.pdf",
+  "story": "China’s first lunar rover measured volcanic basalt and other surface materials. A mechanical abnormality stopped movement in January 2014; instruments continued sending data. Final mission-era communications were in 2016.",
+  "storyUrl": "https://www.cnsa.gov.cn/english/n6465652/n6465653/c6480085/content.html"
+ },
+ {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/5/54/Yutu-2_leaving_Chang_e-4-iau1901a.jpg",
+  "photo": "https://commons.wikimedia.org/wiki/File:Yutu-2_leaving_Chang_e-4-iau1901a.jpg",
+  "credit": "Actual surface photo · CNSA via IAU · iau1901a cropped · CC BY 4.0",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "extraPhoto": "https://science.nasa.gov/image-article/apod-2019-january-5-yutu-2-on-the-farside/",
+  "extraLabel": "NASA mission image source ↗",
+  "power": "Solar panels; pauses during lunar night and excessive midday heat.",
+  "powerUrl": "https://english.cas.cn/newsroom/news--archives/2023/cas-in-media/202301/t20230128_1126651.shtml",
+  "story": "First rover on the lunar far side, operating in Von Kármán crater and studying subsurface layers. CAS reported more than four years of operations in January 2023. No newer active-state confirmation is asserted.",
+  "storyUrl": "https://english.cas.cn/newsroom/cas_media/202002/t20200228_230272.shtml"
+ },
+ {
+  "image": "https://www.isro.gov.in/media_isro/image/index/Chandrayaan3/Picture11.jpg.webp",
+  "photo": "https://www.isro.gov.in/ISRO_EN/Chandrayaan3_Details.html",
+  "credit": "ISRO official ground photograph · Chandrayaan-3 rover · ISRO copyright policy permits reproduction",
+  "license": "https://www.isro.gov.in/Copyright_Policy.html",
+  "extraPhoto": "https://www.isro.gov.in/ISRO_EN/Chandrayaan3.html?timeline=timeline",
+  "extraLabel": "Actual lunar deployment imagery ↗",
+  "power": "50 W solar power; designed for a lunar day (~14 Earth days).",
+  "powerUrl": "https://www.isro.gov.in/ISRO_EN/Chandrayaan3_Details.html",
+  "story": "India’s first successful lunar rover, deployed after Vikram’s August 2023 landing near the lunar south pole. Measured elemental composition and completed the planned mission; sleep mode began in September. Resumed operations not verified.",
+  "storyUrl": "https://www.isro.gov.in/ISRO_EN/Release_of_Chandrayaan-3_science_data_to_the_Scientific_Community.html"
+ },
+ {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/8/8d/SLIM-LEV1-LEV2-JAXA-SagamiharaCampus-AdvancedFacilityForSpaceExploration-SpaceExplorationField.jpg",
+  "photo": "https://commons.wikimedia.org/wiki/File:SLIM-LEV1-LEV2-JAXA-SagamiharaCampus-AdvancedFacilityForSpaceExploration-SpaceExplorationField.jpg",
+  "credit": "Design reference: LEV-1 center, LEV-2 left; life-size display models at JAXA · テレストレラッソ · CC BY-SA 4.0",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "power": "Electrical power architecture not verified in the cited JAXA source.",
+  "powerUrl": "https://darts.isas.jaxa.jp/en/missions/slim",
+  "story": "Small hopping robot deployed before SLIM landed. Demonstrated autonomous lunar operation and relayed the image data from LEV-2 to Earth. No ongoing operations asserted.",
+  "storyUrl": "https://www.isas.jaxa.jp/en/topics/files/SLIM-press-briefing-20241226.pdf"
+ },
+ {
+  "image": "https://upload.wikimedia.org/wikipedia/commons/b/b2/SORAQ-FrontView.jpg",
+  "photo": "https://commons.wikimedia.org/wiki/File:SORAQ-FrontView.jpg",
+  "credit": "Design reference: SORA-Q display model in deployed shape at JAXA · テレストレラッソ · CC BY-SA 4.0",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "power": "Electrical power architecture not verified in the cited JAXA source.",
+  "powerUrl": "https://www.ihub-tansa.jaxa.jp/english/LEV2_en.html",
+  "story": "Palm-sized transforming wheeled rover, deployed before SLIM's landing. Autonomously navigated, photographed SLIM and sent the image via LEV-1. Confirmed successful short-duration demonstration, not ongoing.",
+  "storyUrl": "https://www.ihub-tansa.jaxa.jp/english/LEV2_en.html"
+ },
+ {
+  "image": null,
+  "photo": "https://www.cnsa.gov.cn/n6758823/n6758838/c10583520/content.html",
+  "credit": "CNSA mission report / design photographs (linked; reproduction license not verified)",
+  "power": "Power source not verified in the cited CNSA report.",
+  "powerUrl": "https://www.cnsa.gov.cn/n6758823/n6758838/c10583520/content.html",
+  "story": "A small mobile camera robot deployed from the Chang’e-6 lander autonomously photographed the lander-ascender assembly on June 3, 2024. The mission achieved its first far-side sample return. No live rover operation asserted.",
+  "storyUrl": "https://www.cnsa.gov.cn/english/n6465652/n6465653/c10546977/content.html"
+ }
+];
+// Full-body close-up published under CC BY 3.0 in the Commons permanent file revision; the operational CNSA original is separately linked.
+roverCards[5]={...roverCards[5],image:'https://upload.wikimedia.org/wikipedia/commons/d/d4/Zhurong-with-lander-selfie_%28cropped%29.png',photo:'https://commons.wikimedia.org/w/index.php?title=File:Zhurong-with-lander-selfie_(cropped).png&oldid=1000057328',credit:'Actual 2021 surface selfie (crop) · CNSA / China News Service via Wikimedia Commons · CC BY 3.0',license:'https://creativecommons.org/licenses/by/3.0/',extraLabel:'CNSA original ground selfie ↗',fallbackImage:'https://static.uahirise.org/images/2021/details/cut/ESP_069665_2055-1.jpg',fallbackPhoto:'https://www.uahirise.org/ESP_069665_2055',fallbackCredit:'NASA/JPL-Caltech/UArizona · HiRISE · orbital photo; rover is small feature south of lander'};
 const galleryFeed='https://mars.nasa.gov/rss/api/';
 function galleryUrl(category,page=0){if(!['msl','mars2020'].includes(category)||!Number.isInteger(page)||page<0||page>49)throw new Error('Invalid gallery page');return galleryFeed+'?feed=raw_images&category='+category+'&feedtype=json&ver=1.2&num=20&page='+page+'&order=sol+desc'}
 function officialMarsUrl(value){try{const u=new URL(value);return u.protocol==='https:'&&u.hostname==='mars.nasa.gov'&&!u.username&&!u.password?u.href:null}catch(_){return null}}
@@ -140,7 +234,7 @@ function pointAt(x,y,lon,lat){
  const a=z*cp*cl-x*sl-y*sp*cl,b=z*cp*sl+x*cl-y*sp*sl,c=z*sp+y*cp;
  return [wrap(Math.atan2(b,a)/radians),Math.asin(clamp(c,-1,1))/radians,z];
 }
-if(typeof module==='object'&&module.exports){module.exports={pointAt,wrap,bodies,renderMetrics,pinchRatio,nextZoom,sources,tileUrls,bodyInfo,roverCards,galleryUrl,normalizePhotos};return}
+if(typeof module==='object'&&module.exports){module.exports={pointAt,wrap,bodies,renderMetrics,pinchRatio,nextZoom,sources,tileUrls,bodyInfo,roverCards,lunarRoverRows,lunarRoverCards,galleryUrl,normalizePhotos};return}
 const dlg=$('planetaryDialog'),canvas=$('planetaryCanvas'),selector=$('bodySelector'),panel=$('planetaryPanel'),ctx=canvas.getContext('2d',{alpha:false});
 dlg.open=false;const disabledBefore=new Map(),inertBefore=new Map();
 let body=null,bodyKey=null,currentSource=null,texture=null,token=0,frame=0,settle=0;const chosenByBody={};const pointers=new Map(),cache=new Map();
@@ -196,22 +290,22 @@ async function selectSource(id,initial=false){
 }
 function missionRows(list,rows){list.replaceChildren();for(const [year,title,desc,url] of rows){const row=document.createElement('li'),heading=document.createElement('strong'),p=document.createElement('p'),a=document.createElement('a');heading.textContent=year+' · '+title;p.textContent=desc;a.textContent='Source ↗';a.href=url;a.target='_blank';a.rel='noopener';row.append(heading,p,a);list.append(row)}}
 function sourceLink(url,label){const a=document.createElement('a');a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener';return a}
-function roverRows(list,rows){
+function roverRows(list,rows,cards){
  missionRows(list,rows);
  [...list.children].forEach((row,i)=>{
-  const def=roverCards[i],figure=document.createElement('figure'),img=document.createElement('img'),cap=document.createElement('figcaption'),missing=document.createElement('span'),power=document.createElement('p'),story=document.createElement('p');
+  const def=cards[i],figure=document.createElement('figure'),img=document.createElement('img'),cap=document.createElement('figcaption'),missing=document.createElement('span'),power=document.createElement('p'),story=document.createElement('p');
   if(!def)return;
   figure.className='rover-photo';img.loading='lazy';img.decoding='async';img.alt=rows[i][1]+' · '+def.credit;img.referrerPolicy='no-referrer';
   missing.hidden=true;missing.textContent='Official photograph unavailable. Open photo source below.';
-  img.addEventListener('error',()=>{img.hidden=true;missing.hidden=false},{once:true});img.src=def.image;
-  cap.append(sourceLink(def.photo,def.credit+' ↗'));if(def.extraPhoto){cap.append(document.createElement('br'),sourceLink(def.extraPhoto,'CNSA ground selfie ↗'))}
+  let fallback=false;img.addEventListener('error',()=>{if(def.fallbackImage&&!fallback){fallback=true;img.alt=def.fallbackCredit;img.src=def.fallbackImage;cap.replaceChildren(sourceLink(def.fallbackPhoto,def.fallbackCredit+' ↗'),document.createElement('br'),sourceLink(def.photo,def.credit+' ↗'))}else{img.hidden=true;missing.hidden=false}});if(def.image)img.src=def.image;else{img.hidden=true;missing.hidden=false;missing.textContent='Verified reusable robot photograph not available; see agency source.'}
+  cap.append(sourceLink(def.photo,def.credit+' ↗'));if(def.license){cap.append(document.createElement('br'),sourceLink(def.license,'Image use terms ↗'))}if(def.extraPhoto){cap.append(document.createElement('br'),sourceLink(def.extraPhoto,def.extraLabel||'Additional photo ↗'))}
   figure.append(img,missing,cap);power.textContent='Power: '+def.power+' ';power.append(sourceLink(def.powerUrl,'Power source ↗'));story.textContent=def.story+' ';story.append(sourceLink(def.storyUrl,'Mission history ↗'));
   row.append(figure,power,story)
  })
 }
 function renderInfo(){
  const info=bodyInfo[bodyKey];$('planetaryInfoTitle').textContent=body.name+' · Info';$('planetaryInfoFacts').textContent='Reference radius '+body.radius.toLocaleString('en-US')+' km. '+info.facts;$('planetaryInfoSource').href=info.factsUrl;
- $('planetaryRoversSection').hidden=!info.rovers;$('planetaryRoverCount').textContent=info.roverText||'';roverRows($('planetaryRovers'),info.rovers||[]);missionRows($('planetaryMissions'),info.milestones);missionRows($('planetaryFailures'),info.failures)
+ $('planetaryRoversSection').hidden=false;$('planetaryRoverHeading').textContent=bodyKey==='moon'?'Selected lunar surface robots':'Martian surface rovers';$('planetaryRoverCount').textContent=bodyKey==='moon'?'Selected documented successful robotic mobility missions. Not an exhaustive count; excludes human-driven Apollo vehicles. Status is dated and based on linked agency records.':info.roverText;roverRows($('planetaryRovers'),bodyKey==='moon'?lunarRoverRows:info.rovers,bodyKey==='moon'?lunarRoverCards:roverCards);missionRows($('planetaryMissions'),info.milestones);missionRows($('planetaryFailures'),info.failures)
 }
 let galleryPage=0,galleryToken=0,galleryAbort=null,galleryTimer=0,galleryRows=[],galleryCategory='mars2020';
 function clearPhoto(){const v=$('planetaryPhotoViewport');v.hidden=true;$('planetaryPhotoImage').removeAttribute('src');$('planetaryPhotoImage').hidden=false}
