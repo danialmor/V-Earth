@@ -20,7 +20,11 @@ let opened=0,closed=0;
 const panel=doc.createElement('aside'), viewport=doc.createElement('main');
 const globe=viewport.appendChild(doc.createElement('canvas'));
 const catalog=api.catalog();
-assert.equal(catalog.length,10);
+assert.equal(catalog.length,22);
+assert.equal(new Set(catalog.flatMap(t=>t.assets.map(a=>a.url))).size,28);
+assert.ok(catalog.every(t=>t.assets.length>=2));
+assert.ok(catalog.find(t=>t.id==='black-hole-images').assets.some(a=>a.title.includes('Sagittarius A*')));
+assert.ok(catalog.find(t=>t.id==='information-paradox').confidence.includes('Open theoretical'));
 assert.equal(new Set(catalog.map(t=>t.id)).size,catalog.length);
 for(const t of catalog){assert.ok(t.confidence&&t.summary&&t.evidence&&t.unknown&&t.sources.length&&t.assets.length);for(const m of t.assets){assert.ok(m.url.startsWith('https://')&&m.source.startsWith('https://')&&m.credit&&m.license.startsWith('https://')&&m.description&&m.type);}}
 assert.ok(catalog.some(t=>t.id==='hawking'&&t.confidence==='Theoretical prediction'));
@@ -31,13 +35,18 @@ const overlay=find(viewport,x=>x.className==='ve-universe-view');assert.equal(ov
 assert.equal(c.open('bad-id'),false);assert.equal(c.open('black-holes'),true);assert.equal(c.getTopic(),'black-holes');assert.equal(opened,1);
 assert.equal(overlay.hidden,false);assert.equal(viewport.children[0],globe);
 assert.equal(c.getMedia(),'M87* — first black hole image');
+find(overlay,x=>x.tagName==='button'&&x.textContent==='Next ›').click();
+assert.ok(c.getMedia().includes('Sagittarius A*'));
+assert.ok(find(overlay,x=>x.textContent==='Visual 2 / 6'));
+find(overlay,x=>x.tagName==='button'&&x.textContent==='‹ Previous').click();
+assert.equal(c.getMedia(),'M87* — first black hole image');
 find(overlay,x=>x.tagName==='button'&&x.textContent==='Black hole accretion disk').click();
 find(overlay,x=>x.tagName==='button'&&x.textContent==='Load scientific animation').click();
 const video=find(overlay,x=>x.tagName==='video');assert.ok(video.controls);assert.equal(video.preload,'none');assert.equal(video.autoplay,undefined);
 assert.equal(c.open('cmb'),true);assert.equal(video.paused,true);assert.equal(video.src,undefined);assert.equal(opened,1);
 assert.equal(c.close(),true);assert.equal(closed,1);assert.equal(overlay.hidden,true);assert.equal(viewport.children[0],globe);
 for(const t of api.catalog()){assert.ok(c.open(t.id));assert.equal(c.getTopic(),t.id);const img=find(overlay,x=>x.tagName==='img');assert.ok(img.alt&&img.src);assert.ok(c.close());}
-assert.equal(closed,11);
+assert.equal(closed,1+catalog.length);
 c.open('big-bang');const img=find(overlay,x=>x.tagName==='img');img.events.error();assert.ok(find(overlay,x=>x.className==='ve-universe-fail'));
 overlay.events.keydown({key:'Escape',preventDefault(){},stopPropagation(){}});assert.equal(c.isOpen(),false);
 c.destroy();assert.equal(viewport.children.length,1);assert.equal(panel.children.length,0);assert.equal(c.open('big-bang'),false);
