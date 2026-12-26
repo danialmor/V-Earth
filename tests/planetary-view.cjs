@@ -1,0 +1,8 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const {pointAt,wrap,bodies}=require('../planetary-view.js');
+function near(a,b){assert(Math.abs(a-b)<1e-8)}
+for(const [x,y,lon,lat,want] of [[0,0,0,0,[0,0]],[0,0,130,45,[130,45]],[1,0,0,0,[90,0]],[0,1,0,0,[0,90]],[0,0,180,0,[-180,0]]]){const v=pointAt(x,y,lon,lat);near(v[0],want[0]);near(v[1],want[1])}
+assert.equal(pointAt(2,0,0,0),null);assert.equal(wrap(361),1);assert.equal(bodies.moon.radius,1737.4);assert.equal(bodies.mars.geo,false);
+const html=fs.readFileSync('index.html','utf8');for(const m of html.matchAll(/<script(?: [^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new Function(m[1]);
+assert(html.indexOf('id="bodySelector"')<html.indexOf('id="mapPanelToggle"'));assert(html.indexOf('id="aboutPanelToggle"')>html.indexOf('id="weatherPanelToggle"'));assert(html.includes('id="planetaryDialog"'));assert(html.includes('planetary-0538'));
+console.log('PASS planetary projection, body metadata, selector order, dialog isolation, release entry and inline syntax');
