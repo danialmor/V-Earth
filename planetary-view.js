@@ -309,6 +309,9 @@ async function loadImage(url,signal){
  if(!['https://trek.nasa.gov','https://assets.science.nasa.gov'].includes(new URL(r.url||url).origin))throw Error('Unexpected image host');
  const blob=await r.blob();if(blob.size<8||blob.size>16000000)throw Error('Unexpected image size');
  if(!validImageBytes(new Uint8Array(await blob.slice(0,8).arrayBuffer())))throw Error('Invalid image data');
+ return decodeImage(blob,signal)
+}
+function decodeImage(blob,signal){
  return new Promise((resolve,reject)=>{
   const img=new Image(),object=URL.createObjectURL(blob);let done=false;
   const finish=(err)=>{if(done)return;done=true;signal.removeEventListener('abort',cancel);img.onload=img.onerror=null;URL.revokeObjectURL(object);if(err){img.removeAttribute('src');reject(err)}else resolve(img)};
@@ -328,11 +331,35 @@ async function composeTexture(def,signal){
  }
  return off.getContext('2d').getImageData(0,0,off.width,off.height)
 }
+async function composeWacMirror(def,signal){
+ const url=new URL('data/wac-overview-level0.json?v=1',document.baseURI);
+ const r=await fetch(url,{signal,credentials:'omit',cache:'default',redirect:'error'});if(!r.ok)throw Error('WAC snapshot HTTP '+r.status);
+ const raw=await r.text();if(raw.length>160000)throw Error('Unexpected WAC snapshot size');
+ const pack=JSON.parse(raw);if(!Array.isArray(pack.tiles)||pack.tiles.length!==2)throw Error('Invalid WAC snapshot');
+ const imgs=await Promise.all(pack.tiles.map(async t=>{
+  if(typeof t!=='string'||t.length>80000||!/^[A-Za-z0-9+/]+={0,2}$/.test(t))throw Error('Invalid WAC tile encoding');
+  const bytes=Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+  if(!validImageBytes(bytes))throw Error('Invalid WAC snapshot image');
+  return decodeImage(new Blob([bytes],{type:'image/jpeg'}),signal)
+ }));
+ const off=document.createElement('canvas');off.width=512;off.height=256;
+ const c=off.getContext('2d');if(!c)throw Error('Canvas unavailable');
+ for(let i=0;i<2;i++){if(imgs[i].naturalWidth!==256||imgs[i].naturalHeight!==256)throw Error('Wrong WAC snapshot dimensions');c.drawImage(imgs[i],i*256,0,256,256)}
+ return c.getImageData(0,0,512,256)
+}
 async function loadTexture(def,signal,onFallback,retry=false){
  if(!retry&&cache.has(def.id))return cache.get(def.id);
  let actual=def,data;const fallback=wacOverview(def);
- try{data=await boundedAttempt(signal,fallback?12000:18000,s=>composeTexture(def,s))}
- catch(err){if(!fallback||signal.aborted)throw err;actual=fallback;onFallback?.();data=await boundedAttempt(signal,10000,s=>composeTexture(fallback,s))}
+ try{data=await boundedAttempt(signal,fallback?10000:18000,s=>composeTexture(def,s))}
+ catch(err){
+  if(!fallback||signal.aborted)throw err;actual=fallback;onFallback?.('live');
+  try{data=await boundedAttempt(signal,5000,s=>composeTexture(fallback,s))}
+  catch(second){
+   if(signal.aborted)throw second;onFallback?.('snapshot');
+   actual={...fallback,credit:'NASA/JPL Moon Trek · LRO WAC global mosaic v02 · hosted level-0 snapshot (512 × 256)',note:'Same two original NASA WAC level-0 JPEG tiles, retrieved 26 December 2026 UTC and served by V-Earth because the live request did not complete. Lower-resolution optical overview, not a substitute map or full instrument resolution.'};
+   data=await boundedAttempt(signal,6000,s=>composeWacMirror(actual,s))
+  }
+ }
  if(signal.aborted)throw Error('Request cancelled');
  const result={data,actual};cache.set(def.id,result);while(cache.size>3)cache.delete(cache.keys().next().value);return result
 }
@@ -344,7 +371,7 @@ async function selectSource(id,initial=false,retry=false){
  const key=bodyKey,def=sources[key]?.find(x=>x.id===id);if(!def)return;
  sourceAbort?.abort();const abort=new AbortController();sourceAbort=abort;failedSource=null;
  const t=++token;$('planetaryStatus').textContent='Loading '+def.label+'…'+(texture?' Keeping current image.':'');$('planetaryStatus').hidden=false;
- try{if(!ctx)throw Error('Canvas unavailable');const result=await loadTexture(def,abort.signal,()=>{if(t===token)$('planetaryStatus').textContent='WAC level-1 unavailable; loading official level-0 overview…'+(texture?' Keeping current image.':'')},retry);
+ try{if(!ctx)throw Error('Canvas unavailable');const result=await loadTexture(def,abort.signal,stage=>{if(t===token)$('planetaryStatus').textContent=(stage==='snapshot'?'Live WAC unavailable; loading hosted NASA WAC snapshot…':'WAC level-1 unavailable; loading official level-0 overview…')+(texture?' Keeping current image.':'')},retry);
   if(t!==token||!dlg.open||bodyKey!==key)return;texture=result.data;currentSource=result.actual;chosenByBody[key]=id;showSourceMetadata(result.actual);canvas.hidden=false;$('planetaryStatus').hidden=true;request()
  }catch(e){if(t!==token||bodyKey!==key||!dlg.open)return;failedSource=id;
   if(currentSource){showSourceMetadata(currentSource);$('planetaryStatus').textContent=def.label+' unavailable ('+e.message+'); previous image retained. Retry attempts '+def.label+'.'}
