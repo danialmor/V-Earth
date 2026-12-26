@@ -44,3 +44,6 @@ Browser/iPad verification belongs to host integration QA.
 
 ## Text-only defaults (follow-up)
 Russia, China, and India open with the existing Include news without images checkbox checked, while ESA, JAXA and CSA retain image-first defaults. CNSA and ISRO display verified dated news immediately. Manual changes apply for the open view (side and main checkboxes synchronized); fresh entry restores text-first for the three requested agencies. Roscosmos displays prominent official link and exact 403 limitation, not fabricated news. Other image-first agencies continue to honor the manual filter. Searched Commons for CNSA mission imagery; exact Tianwen-2 article-associated file claims public domain from image sequence alone and third-party media-derived files have uncertain authority, so no additional imagery is embedded.
+
+## Grouped News navigation (0.5.62)
+All eight official/agency sources are selectable under the single News tab, with independent module instances and date-aware refresh policies. The last selected source is revisited on reopening News. Hidden agency landing DOM and unchanged image elements are retained while switching; the previously approved three text-first agencies still restore their default on entry. No extra feed requests solely from changing tabs within the 24-hour window.
