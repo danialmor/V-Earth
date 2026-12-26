@@ -1,7 +1,7 @@
 name: Planetary viewer checks
 on:
   push:
-    branches: [main, feature/planetary-globes-0538, feature/active-effects-0539, feature/planetary-inline-0540, feature/planetary-imagery-0541, feature/mars-rover-cards-0542, feature/mars-gallery-0543, feature/lunar-rover-cards-0544, feature/global-universe-news-0545, feature/mars-camera-filters-0546, feature/nasa-news-cold-start-0547, feature/universe-expanded-0548, feature/planetary-loading-0549, feature/moon-hd-universe-grid-0550, feature/nasa-news-archive-0551]
+    branches: [main, feature/planetary-globes-0538, feature/active-effects-0539, feature/planetary-inline-0540, feature/planetary-imagery-0541, feature/mars-rover-cards-0542, feature/mars-gallery-0543, feature/lunar-rover-cards-0544, feature/global-universe-news-0545, feature/mars-camera-filters-0546, feature/nasa-news-cold-start-0547, feature/universe-expanded-0548, feature/planetary-loading-0549, feature/moon-hd-universe-grid-0550, feature/nasa-news-archive-0551, feature/space-news-clean-nav-0552]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,6 +20,7 @@ jobs:
       - run: node tests/active-tabs.cjs
       - run: node universe-view.test.cjs
       - run: node tests/nasa-news.cjs
+      - run: node tests/space-news.cjs
       - name: Confirm current NASA News official feed access
         run: |
           node <<'JS'
@@ -33,6 +34,13 @@ jobs:
           const assert=require('node:assert/strict');
           const {SOURCES,archiveUrl,parsePosts}=require('./nasa-news.js');
           (async()=>{let good=0;for(const s of SOURCES.filter(x=>x.kind==='json')){try{const r=await fetch(archiveUrl(s,2),{headers:{Origin:'https://danialmor.github.io'},signal:AbortSignal.timeout(25000),redirect:'error'});assert(r.ok);assert(['*','https://danialmor.github.io'].includes(r.headers.get('access-control-allow-origin')));const raw=await r.text();assert(raw.length<1000000);const list=parsePosts(JSON.parse(raw),s.label);assert(list.length>0&&list.length<=12);console.log(s.label,'archive page 2',list.length,'records',list[0].published,list.at(-1).published);good++}catch(e){console.warn(s.label,'archive unavailable:',e.message)}}assert(good>0,'All NASA archives unavailable')})().catch(e=>{console.error(e);process.exitCode=1})
+          JS
+      - name: Verify independent official Space News feeds
+        run: |
+          node <<'JS'
+          const assert=require('node:assert/strict');
+          const {SOURCES}=require('./space-news.js');
+          (async()=>{let good=0;for(const s of SOURCES.filter(x=>x.feed)){try{const r=await fetch(s.feed,{headers:{Origin:'https://danialmor.github.io'},signal:AbortSignal.timeout(25000),redirect:'follow'});assert(r.ok);assert(['*','https://danialmor.github.io'].includes(r.headers.get('access-control-allow-origin')));const raw=await r.text();assert(raw.length<1000000&&/<rss[\s>]/i.test(raw)&&/<item[\s>]/i.test(raw));console.log(s.label,'verified public feed',raw.length,'characters');good++}catch(e){console.warn(s.label,'currently unavailable:',e.message)}}assert(good>0,'All independent space news sources unavailable')})().catch(e=>{console.error(e);process.exitCode=1})
           JS
       - name: Confirm official image responses
         run: |
