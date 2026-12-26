@@ -517,7 +517,9 @@ function roverRows(list,rows,cards){
   row.append(figure,power,story)
  })
 }
+function refreshBodyFacts(){if(!bodyKey||!globalThis.VEarthPlanetaryFacts)return;for(const id of ['planetaryMapFacts','planetaryInfoFactsCards']){const host=$(id);if(host)globalThis.VEarthPlanetaryFacts.render(host,bodyKey)}}
 function renderInfo(){
+ refreshBodyFacts();
  const info=bodyInfo[bodyKey];$('planetaryInfoTitle').textContent=body.name+' · Info';$('planetaryInfoFacts').textContent=(body.classification?body.classification+' · ':'')+'Reference radius '+body.radius.toLocaleString('en-US')+' km. '+info.facts;$('planetaryInfoSource').href=info.factsUrl;
  $('planetaryRoversSection').hidden=!(bodyKey==='moon'||bodyKey==='mars');if(bodyKey==='moon'||bodyKey==='mars'){$('planetaryRoverHeading').textContent=bodyKey==='moon'?'Selected lunar surface robots':'Martian surface rovers';$('planetaryRoverCount').textContent=bodyKey==='moon'?'Selected documented successful robotic mobility missions. Not an exhaustive count; excludes human-driven Apollo vehicles. Status is dated and based on linked agency records.':info.roverText;roverRows($('planetaryRovers'),bodyKey==='moon'?lunarRoverRows:info.rovers,bodyKey==='moon'?lunarRoverCards:roverCards)}else{$('planetaryRovers').replaceChildren();$('planetaryRoverCount').textContent=''}missionRows($('planetaryMissions'),info.milestones);missionRows($('planetaryFailures'),info.failures);$('planetaryFailures').parentElement.hidden=!info.failures.length
 }
@@ -545,6 +547,7 @@ async function loadHighlights(force=false){
  finally{clearTimeout(timeout)}
 }
 function setPlanetPanel(mode){
+ if(mode==='map'||mode==='info')refreshBodyFacts();
  if(mode==='gallery'&&bodyKey!=='mars')mode='map';const info=mode==='info',gallery=mode==='gallery';panel.hidden=mode!=='map';$('planetaryInfoPanel').hidden=!info;$('planetaryGalleryPanel').hidden=!gallery;
  if(!gallery)stopGallery();else{loadGallery(0);loadHighlights();clearInterval(galleryTimer);galleryTimer=setInterval(()=>{if(document.visibilityState==='visible'&&galleryPage===0)loadGallery(0)},300000)}
  document.documentElement.dataset.planetPanel=mode;$('mapPanelToggle').setAttribute('aria-expanded',String(mode==='map'));$('infoPanelToggle').setAttribute('aria-expanded',String(info));$('planetaryGalleryToggle').setAttribute('aria-expanded',String(gallery))
