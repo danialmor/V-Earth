@@ -22,6 +22,8 @@ const {boundedAttempt,validImageBytes,wacOverview,sources,tileUrls,loadImage}=re
  }finally{global.fetch=original}
  // Exercise exact UI selection routine, with controlled decode completion order.
  const fs=require('node:fs'),vm=require('node:vm');const code=fs.readFileSync(require('node:path').join(__dirname,'../planetary-view.js'),'utf8');
+ const mirror=JSON.parse(fs.readFileSync(require('node:path').join(__dirname,'../data/wac-overview-level0.json'),'utf8'));
+ assert.equal(mirror.dataset,'LRO_WAC_Mosaic_Global_303ppd_v02');assert.equal(mirror.tiles.length,2);assert.deepEqual(mirror.tiles.map(x=>Buffer.from(x,'base64').length),[49475,51335]);assert(mirror.tiles.every(x=>validImageBytes(Buffer.from(x,'base64'))));
  const fn=code.slice(code.indexOf('async function selectSource('),code.indexOf('function missionRows'));
  let pending=[],draws=[],metadata=[],els={planetaryStatus:{},planetarySource:{}};
  const c={sources:{moon:[{id:'wac-gray',label:'WAC'},{id:'lola-dem',label:'LOLA'}]},bodyKey:'moon',sourceAbort:null,failedSource:null,token:0,texture:null,currentSource:null,chosenByBody:{},ctx:{},canvas:{hidden:true},dlg:{open:true},AbortController,$:id=>els[id],loadTexture:(def,signal)=>new Promise((resolve,reject)=>pending.push({def,signal,resolve,reject})),showSourceMetadata:def=>{metadata.push(def.id);els.planetarySource.value=def.id},request:()=>draws.push(c.texture)};
