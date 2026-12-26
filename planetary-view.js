@@ -558,13 +558,13 @@ async function open(key){
  stopGallery();detailWanted=false;savedGlobalView=null;stopWacDetail(true);sourceAbort?.abort();failedSource=null;++token;body=bodies[key];bodyKey=key;texture=null;currentSource=null;reset();$('planetaryTitle').textContent=body.name+' · planetary globe';$('planetaryFacts').textContent=(body.classification?body.classification+' · ':'')+'Reference radius '+body.radius.toLocaleString('en-US')+' km';$('planetaryCredit').textContent='';$('planetaryCredit').removeAttribute('href');$('planetaryNote').textContent='';$('planetaryStatus').hidden=false;canvas.hidden=true;
  if(!dlg.open){
   dlg.open=true;dlg.hidden=false;panel.hidden=false;document.documentElement.classList.add('planetary-active');
-  for(const el of document.querySelectorAll('.panel-tabs button, #export, #import')){disabledBefore.set(el,el.disabled);el.disabled=!(el.id==='mapPanelToggle'||el.id==='infoPanelToggle'||el.id==='planetaryGalleryToggle'||el.id==='universePanelToggle'||el.id==='nasaNewsPanelToggle'||el.id==='spaceNewsPanelToggle'||el.classList.contains('agency-news-toggle'))}
+  for(const el of document.querySelectorAll('.panel-tabs button, #export, #import')){disabledBefore.set(el,el.disabled);el.disabled=!(el.id==='bodiesPanelToggle'||el.id==='mapPanelToggle'||el.id==='infoPanelToggle'||el.id==='planetaryGalleryToggle'||el.id==='universePanelToggle'||el.id==='newsPanelToggle')}
   for(const el of [$('mapPanelToggle'),$('infoPanelToggle')])panelAriaBefore.set(el,el.getAttribute('aria-expanded'));
-  for(const el of [...document.querySelectorAll('main > :not(#planetaryDialog):not(#globalUniverseViewport):not(#globalNewsViewport):not(#globalSpaceNewsViewport):not(.agency-news-viewport)'),...document.querySelectorAll('#sideDock aside:not(#planetaryPanel):not(#planetaryInfoPanel):not(#planetaryGalleryPanel):not(#universePanel):not(#nasaNewsPanel):not(#spaceNewsPanel):not(.agency-news-panel)')]){inertBefore.set(el,el.inert);el.inert=true}
+  for(const el of [...document.querySelectorAll('main > :not(#planetaryDialog):not(#globalUniverseViewport):not(#globalNewsViewport):not(#globalSpaceNewsViewport):not(.agency-news-viewport)'),...document.querySelectorAll('#sideDock aside:not(#planetaryPanel):not(#planetaryInfoPanel):not(#planetaryGalleryPanel):not(#universePanel):not(#nasaNewsPanel):not(#spaceNewsPanel):not(.agency-news-panel):not(#bodiesPanel):not(#newsPanel)')]){inertBefore.set(el,el.inert);el.inert=true}
   setPlanetPanel('map');
  }
  $('planetaryGalleryToggle').hidden=key!=='mars';$('planetaryGalleryToggle').disabled=key!=='mars';if(document.documentElement.dataset.planetPanel==='gallery')setPlanetPanel('map');
- $('planetaryBody').value=key;selector.value=key;
+ $('planetaryBody').value=key;selector.value=key;window.VEarthGlobalTabs?.syncBodies();
  const pick=$('planetarySource');pick.replaceChildren();for(const def of sources[key]){const opt=document.createElement('option');opt.value=def.id;opt.textContent=def.label;pick.append(opt)}
  const first=chosenByBody[key]||sources[key][0].id;pick.value=first;renderInfo();await selectSource(first,true)
 }
@@ -574,7 +574,7 @@ function close(){
  for(const [el,v] of panelAriaBefore){if(v===null)el.removeAttribute('aria-expanded');else el.setAttribute('aria-expanded',v)}panelAriaBefore.clear();
  for(const [el,v] of disabledBefore)el.disabled=v;disabledBefore.clear();
  for(const [el,v] of inertBefore)el.inert=v;inertBefore.clear();
- selector.value='earth';selector.focus();
+ selector.value='earth';$('planetaryBody').value='earth';window.VEarthGlobalTabs?.syncBodies();$('bodiesPanelToggle').focus();
  // Give the existing Cesium viewer its original viewport back (no changed camera or Earth state).
  window.dispatchEvent(new Event('resize')); 
 }
