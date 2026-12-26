@@ -435,9 +435,9 @@ async function open(key){
  stopGallery();sourceAbort?.abort();failedSource=null;++token;body=bodies[key];bodyKey=key;texture=null;currentSource=null;reset();$('planetaryTitle').textContent=body.name+' · planetary globe';$('planetaryFacts').textContent='Reference radius '+body.radius.toLocaleString('en-US')+' km';$('planetaryCredit').textContent='';$('planetaryCredit').removeAttribute('href');$('planetaryNote').textContent='';$('planetaryStatus').hidden=false;canvas.hidden=true;
  if(!dlg.open){
   dlg.open=true;dlg.hidden=false;panel.hidden=false;document.documentElement.classList.add('planetary-active');
-  for(const el of document.querySelectorAll('.panel-tabs button, #export, #import')){disabledBefore.set(el,el.disabled);el.disabled=!(el.id==='mapPanelToggle'||el.id==='infoPanelToggle'||el.id==='planetaryGalleryToggle'||el.id==='universePanelToggle'||el.id==='nasaNewsPanelToggle')}
+  for(const el of document.querySelectorAll('.panel-tabs button, #export, #import')){disabledBefore.set(el,el.disabled);el.disabled=!(el.id==='mapPanelToggle'||el.id==='infoPanelToggle'||el.id==='planetaryGalleryToggle'||el.id==='universePanelToggle'||el.id==='nasaNewsPanelToggle'||el.id==='spaceNewsPanelToggle')}
   for(const el of [$('mapPanelToggle'),$('infoPanelToggle')])panelAriaBefore.set(el,el.getAttribute('aria-expanded'));
-  for(const el of [...document.querySelectorAll('main > :not(#planetaryDialog):not(#globalUniverseViewport):not(#globalNewsViewport)'),...document.querySelectorAll('#sideDock aside:not(#planetaryPanel):not(#planetaryInfoPanel):not(#planetaryGalleryPanel):not(#universePanel):not(#nasaNewsPanel)')]){inertBefore.set(el,el.inert);el.inert=true}
+  for(const el of [...document.querySelectorAll('main > :not(#planetaryDialog):not(#globalUniverseViewport):not(#globalNewsViewport):not(#globalSpaceNewsViewport)'),...document.querySelectorAll('#sideDock aside:not(#planetaryPanel):not(#planetaryInfoPanel):not(#planetaryGalleryPanel):not(#universePanel):not(#nasaNewsPanel):not(#spaceNewsPanel)')]){inertBefore.set(el,el.inert);el.inert=true}
   setPlanetPanel('map');
  }
  $('planetaryGalleryToggle').hidden=key!=='mars';if(document.documentElement.dataset.planetPanel==='gallery')setPlanetPanel('map');
