@@ -12,7 +12,7 @@ function solidPng(w,h){
  return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',header),chunk('IDAT',zlib.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]);
 }
 const tilePng=solidPng(256,256),globePng=solidPng(2048,1024),hdPng=solidPng(4096,2048);
-const universeImageUrls=new Set(require('../universe-view.js').catalog().flatMap(t=>t.assets.map(a=>a.url)));
+const universeImageUrls=new Set(require('../universe-view.js').catalog().flatMap(t=>t.assets.map(a=>a.url)).concat(require('../space-news.js').SNAPSHOT.filter(x=>x.image).map(x=>x.image.url)));
 async function checkUniverseLayout(p){
  await p.locator('#universePanel').getByRole('button',{name:'Black holes & event horizons',exact:true}).click();
  await p.waitForFunction(()=>{const img=document.querySelector('#globalUniverseViewport .ve-universe-media img');return img?.complete&&img.naturalWidth>0});
