@@ -1,7 +1,7 @@
 name: Planetary viewer checks
 on:
   push:
-    branches: [main, feature/planetary-globes-0538, feature/active-effects-0539, feature/planetary-inline-0540, feature/planetary-imagery-0541, feature/mars-rover-cards-0542, feature/mars-gallery-0543, feature/lunar-rover-cards-0544]
+    branches: [main, feature/planetary-globes-0538, feature/active-effects-0539, feature/planetary-inline-0540, feature/planetary-imagery-0541, feature/mars-rover-cards-0542, feature/mars-gallery-0543, feature/lunar-rover-cards-0544, feature/global-universe-news-0545]
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,6 +16,8 @@ jobs:
           node-version: '22'
       - run: node tests/planetary-view.cjs
       - run: node tests/active-tabs.cjs
+      - run: node universe-view.test.cjs
+      - run: node tests/nasa-news.cjs
       - name: Confirm official image responses
         run: |
           node <<'JS'
