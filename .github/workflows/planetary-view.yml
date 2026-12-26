@@ -1,7 +1,7 @@
 name: Planetary viewer checks
 on:
   push:
-    branches: [main, feature/planetary-globes-0538]
+    branches: [main, feature/planetary-globes-0538, feature/active-effects-0539]
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,6 +15,7 @@ jobs:
         with:
           node-version: '22'
       - run: node tests/planetary-view.cjs
+      - run: node tests/active-tabs.cjs
       - name: Confirm official image responses
         run: |
           node <<'JS'
