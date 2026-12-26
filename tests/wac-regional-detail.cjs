@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict');const {renderMetrics,pointAt,nextZoom,wacTileAt,wacTileUrl,wacPlan,wacPixel,boundedAttempt}=require('../planetary-view.js');
+const assert=require('node:assert/strict');const {renderMetrics,pointAt,nextZoom,wacTileAt,wacTileUrl,wacPlan,wacPixel,boundedAttempt,regionalSource}=require('../planetary-view.js');
 assert.equal(nextZoom(6,2),6);assert.equal(nextZoom(24,2,48),48);assert.equal(nextZoom(48,2,48),48);
 assert.equal(wacTileAt(-180,90,8).key,'8/0/0');assert.equal(wacTileAt(180,-90,8).key,'8/255/0');assert.equal(wacTileAt(0,0,8).key,'8/128/256');
 assert.equal(wacTileAt(179.99,0,8).x,511);assert.equal(wacTileAt(-179.99,0,8).x,0);
@@ -14,7 +14,7 @@ console.log('PASS regional geometry, max zoom, antimeridian, poles, tile cap, so
  const code=fs.readFileSync(path.join(__dirname,'../planetary-view.js'),'utf8');
  const fn=code.slice(code.indexOf('function stopWacDetail'),code.indexOf('async function fetchWacTile'))+code.slice(code.indexOf('function updateWacDetail'),code.indexOf('function reset()'));
  let pending=[],draws=0,plan={level:5,tiles:Array.from({length:12},(_,i)=>({key:'5/0/'+i}))};
- const env={detailCache:new Map(),detailAbort:null,detailEpoch:0,detailSignature:'',detailLevel:1,detailText:'',currentSource:{id:'wac-gray'},view:{lon:0,lat:0,zoom:10},AbortController,boundedAttempt,wacPlan:()=>plan,readout:()=>{},request:()=>draws++,fetchWacTile:(tile,signal)=>new Promise(resolve=>pending.push({tile,signal,resolve}))};
+ const env={detailCache:new Map(),detailAbort:null,detailEpoch:0,detailSignature:'',detailLevel:1,detailText:'',currentSource:{id:'wac-gray'},view:{lon:0,lat:0,zoom:10},AbortController,boundedAttempt,regionalSource,wacPlan:()=>plan,readout:()=>{},request:()=>draws++,fetchWacTile:(tile,signal)=>new Promise(resolve=>pending.push({tile,signal,resolve}))};
  vm.createContext(env);vm.runInContext(fn,env);env.updateWacDetail({});await new Promise(setImmediate);assert.equal(pending.length,4,'max concurrent requests');
  env.stopWacDetail(true);for(const q of pending){assert(q.signal.aborted);q.resolve(new Uint8ClampedArray(4))}await new Promise(setImmediate);assert.equal(env.detailCache.size,0,'stale results never accepted');
  plan={level:6,tiles:[{key:'6/1/1'},{key:'6/1/2'}]};env.updateWacDetail({});await new Promise(setImmediate);assert.equal(pending.length,6);pending[4].resolve(new Uint8ClampedArray(4));pending[5].resolve(new Uint8ClampedArray(4));await new Promise(setImmediate);assert.equal(env.detailCache.size,2);assert.equal(draws,2);assert.match(env.detailText,/2\/2/);
