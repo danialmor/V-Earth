@@ -8,7 +8,7 @@ permissions:
 jobs:
   projection-source:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,3 +23,6 @@ jobs:
           const {bodies}=require('./planetary-view.js');
           (async()=>{for(const b of Object.values(bodies)){const r=await fetch(b.url,{headers:{Origin:'https://danialmor.github.io'},signal:AbortSignal.timeout(25000)});assert(r.ok,b.name+' HTTP '+r.status);assert.match(r.headers.get('content-type'),/image\/jpeg/i);assert.equal(r.headers.get('access-control-allow-origin'),'*');const a=new Uint8Array(await r.arrayBuffer());assert(a.length>10000&&a[0]===255&&a[1]===216);console.log(b.name,'official JPEG',a.length,'bytes, CORS *')}})().catch(e=>{console.error(e);process.exitCode=1})
           JS
+      - run: npm install --no-save playwright@1.52.0
+      - run: npx playwright install --with-deps chromium webkit
+      - run: TEST_WEBKIT=1 node tests/planetary-inline.cjs
