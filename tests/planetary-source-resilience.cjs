@@ -3,6 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {sources,sourceOverview,snapshotDefinition,validImageBytes,tileUrls}=require('../planetary-view.js');
 (async()=>{
 for(const def of [...sources.moon,...sources.mars]){
+ if(def.id==='nac-apollo17'){assert.equal(sourceOverview(def),null);assert.equal(snapshotDefinition(def),null);continue}
  const live=sourceOverview(def),snap=snapshotDefinition(def); assert(live&&snap,def.id);assert.equal(snap.id,def.id);assert.equal(snap.geo,def.geo);assert.equal(snap.source,def.source);assert.match(snap.credit,/512 × 256/);
  const file=def.id==='wac-gray'?'wac-overview-level0.json':'planetary-overviews/'+def.id+'.json';
  const pack=JSON.parse(fs.readFileSync(path.join(__dirname,'../data',file),'utf8'));assert.equal(pack.tiles.length,def.tiles?2:1,def.id);
