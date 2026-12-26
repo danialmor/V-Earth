@@ -7,6 +7,9 @@ const defs={
  nasaNews:{button:$('nasaNewsPanelToggle'),panel:$('nasaNewsPanel'),mount:$('nasaNewsMount'),viewport:$('globalNewsViewport'),api:'VEarthNasaNews',prefix:'nasaNews',label:'NASA News'},
  spaceNews:{button:$('spaceNewsPanelToggle'),panel:$('spaceNewsPanel'),mount:$('spaceNewsMount'),viewport:$('globalSpaceNewsViewport'),api:'VEarthSpaceNews',prefix:'spaceNews',label:'Space News'}
 };
+for(const [id,label] of [['esa','ESA'],['roscosmos','Roscosmos'],['cnsa','CNSA'],['isro','ISRO'],['jaxa','JAXA'],['csa','CSA']]){
+ const name=id+'News';defs[name]={button:$(name+'PanelToggle'),panel:$(name+'Panel'),mount:$(name+'Mount'),viewport:$(name+'Viewport'),api:'VEarthAgencyNews',prefix:name,label:label+' News',agencyId:id}
+}
 let current=null,aria=new Map(),opening=false;
 function resize(){window.dispatchEvent(new Event('resize'));}
 // Do not call Earth showPanel or planet setPlanetPanel when opening/closing global content.
@@ -24,7 +27,7 @@ function show(name){
  d.button.classList.add('global-tab-selected');d.panel.hidden=false;d.viewport.hidden=false;doc.documentElement.classList.add('global-tab-open');doc.documentElement.dataset.globalTab=name;
  if(name==='universe'){if(!d.instance&&window.VEarthUniverse)d.instance=window.VEarthUniverse.mount({viewport:d.viewport,panel:d.mount,onClose:()=>{if(current==='universe'&&!opening)close()}});
   if(!d.instance)d.mount.textContent='Universe unavailable. Refresh to retry.';else{opening=true;const first=window.VEarthUniverse.catalog()[0]?.id;if(first)d.instance.open(first);opening=false}}
- else{const fallbacks=[d.prefix+'InitialFallback',d.prefix+'ViewportFallback'];try{if(!d.instance&&window[d.api])d.instance=window[d.api].mount({viewport:d.viewport,panel:d.mount,onClose:()=>{}});
+ else{const fallbacks=[d.prefix+'InitialFallback',d.prefix+'ViewportFallback'];try{if(!d.instance&&window[d.api])d.instance=window[d.api].mount({viewport:d.viewport,panel:d.mount,onClose:()=>{},...(d.agencyId?{agencyId:d.agencyId}:{})});
  if(d.instance){d.instance.activate();for(const id of fallbacks)$(id)?.remove()}else{for(const id of fallbacks){const f=$(id);if(f)f.querySelector('p').textContent=d.label+' module unavailable. Refresh the application or open an official source.'}}}
  catch(e){for(const id of fallbacks){const f=$(id);if(f)f.querySelector('p').textContent=d.label+' could not initialize. Refresh the application or open an official source.'}console.warn(d.label+' failed to initialize',e)}}
 
