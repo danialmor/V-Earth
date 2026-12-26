@@ -1,7 +1,7 @@
 name: Planetary viewer checks
 on:
   push:
-    branches: [main, feature/planetary-globes-0538, feature/active-effects-0539, feature/planetary-inline-0540, feature/planetary-imagery-0541, feature/mars-rover-cards-0542, feature/mars-gallery-0543, feature/lunar-rover-cards-0544, feature/global-universe-news-0545, feature/mars-camera-filters-0546, feature/nasa-news-cold-start-0547, feature/universe-expanded-0548, feature/planetary-loading-0549, feature/moon-hd-universe-grid-0550, feature/nasa-news-archive-0551, feature/space-news-clean-nav-0552]
+    branches: [main, feature/planetary-globes-0538, feature/active-effects-0539, feature/planetary-inline-0540, feature/planetary-imagery-0541, feature/mars-rover-cards-0542, feature/mars-gallery-0543, feature/lunar-rover-cards-0544, feature/global-universe-news-0545, feature/mars-camera-filters-0546, feature/nasa-news-cold-start-0547, feature/universe-expanded-0548, feature/planetary-loading-0549, feature/moon-hd-universe-grid-0550, feature/nasa-news-archive-0551, feature/space-news-clean-nav-0552, feature/planetary-resilience-0553]
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,6 +16,7 @@ jobs:
           node-version: '22'
       - run: node tests/planetary-view.cjs
       - run: node tests/planetary-loading.cjs
+      - run: node tests/planetary-source-resilience.cjs
       - run: node tests/moon-hd.cjs
       - run: node tests/active-tabs.cjs
       - run: node universe-view.test.cjs
