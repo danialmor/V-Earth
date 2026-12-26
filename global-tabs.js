@@ -17,7 +17,7 @@ function resize(){window.dispatchEvent(new Event('resize'))}
 function syncBodies(){
  const key=bodySelector.value||'earth',choice=doc.querySelector('#bodyChoices button[data-body="'+key+'"]'),name=choice?.querySelector('strong')?.textContent||'Earth',button=defs.bodies.button;
  for(const b of doc.querySelectorAll('#bodyChoices button'))b.setAttribute('aria-pressed',String(b===choice));
- $('selectedBodyStatus').textContent='Selected: '+name;
+ $('selectedBodyStatus').textContent='Selected: '+name;$('bodyFactsHeading').textContent=name+' · body facts';const host=$('selectedBodyFacts');if(host)window.VEarthPlanetaryFacts?.render(host,key);window.VertexPlanetary?.refreshEarthViewControls?.();
  button.classList.add('effect-active');button.dataset.effectActive='true';button.setAttribute('aria-label','Bodies · selected '+name);
 }
 function setSources(name){for(const [key,d] of Object.entries(defs))if(d.sourceButton){const selected=key===name;d.sourceButton.setAttribute('aria-pressed',String(selected));d.sourceButton.setAttribute('aria-expanded',String(selected));d.sourceButton.classList.toggle('global-tab-selected',selected)}}
