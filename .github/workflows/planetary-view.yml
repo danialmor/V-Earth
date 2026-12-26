@@ -1,7 +1,7 @@
 name: Planetary viewer checks
 on:
   push:
-    branches: [main, feature/planetary-globes-0538, feature/active-effects-0539]
+    branches: [main, feature/planetary-globes-0538, feature/active-effects-0539, feature/planetary-inline-0540]
   workflow_dispatch:
 permissions:
   contents: read
