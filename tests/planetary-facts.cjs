@@ -31,4 +31,14 @@ assert.equal(getFacts('moon',Date.now(),null).sunDistanceKm,null);
 assert.equal(getFacts('planet-x'),null);assert.throws(()=>getFacts('moon','bad-date'),/Invalid facts date/);
 const mk=tag=>({tag,ownerDocument:doc,children:[],style:{},textContent:'',append(...x){this.children.push(...x)},replaceChildren(...x){this.children=x},setAttribute(k,v){this[k]=v}});const doc={createElement:mk};
 const c=mk('div');api.render(c,'moon','2026-12-26');assert.equal(c.children.length,1);assert.equal(c.children[0].children[0].children.length,3);api.render(c,'earth','2026-12-27');assert.equal(c.children.length,1);assert.equal(c.children[0]['aria-label'],'Earth planetary facts');
+// Three vertically stacked full-width rows, no wrap for longest Pluto digits + km.
+for(const id of Object.keys(BODIES)){
+ api.render(c,id,'2026-12-26');const [grid,note,links]=c.children[0].children;
+ assert.equal(grid.tag,'dl');assert.match(grid.style.cssText,/grid-template-columns:minmax\(0,1fr\)/);assert.equal(grid.children.length,3);assert.equal(note.role,'status');assert.match(note.textContent,/00:00 UTC/);
+ for(const row of grid.children){const [label,value]=row.children;assert.equal(label.tag,'dt');assert.equal(value.tag,'dd');assert.match(row.style.cssText,/width:100%/);assert.match(row.style.cssText,/container-type:inline-size/);assert.match(value.style.cssText,/white-space:nowrap/);assert.match(value.style.cssText,/overflow-wrap:normal/);assert.match(value.children[0].style.cssText,/clamp\(12px,8cqi,27px\)/);assert.match(value.children[0].style.cssText,/tabular-nums/);assert.equal(value.children[1].textContent,'\u00a0km');}
+ const comparison=grid.children[1].children[3];assert.equal(comparison['aria-label'],'Mean diameter comparison');assert.deepEqual(comparison.children.map(x=>x.textContent),['Earth · 12,742\u00a0km','Moon · 3,474.8\u00a0km']);assert.ok(comparison.children.every(x=>/white-space:nowrap/.test(x.style.cssText)));
+ assert.deepEqual(links.children.map(x=>x.tag),['a','a']);assert.equal(links.children[0].href,api.SOURCE.horizons);assert.ok(links.children.every(x=>x.rel==='noopener noreferrer'&&x.tabIndex===undefined));
+}
+const max=table.data.pluto.reduce((i,x,j,a)=>x[1]>a[i][1]?j:i,0);api.render(c,'pluto',new Date(Date.parse('2026-12-26')+max*api.DAY_MS));
+const rows=c.children[0].children[0].children;assert.match(rows[2].children[1].children[0].textContent,/^\d,\d{3},\d{3},\d{3}$/);assert.equal(rows[2].children[1].children[1].textContent,'\u00a0km');
 console.log('Planetary facts: 8 bodies × 366 UTC daily samples, geometry, source, rendering and stale states verified.');
