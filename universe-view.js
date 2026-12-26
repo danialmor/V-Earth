@@ -113,7 +113,7 @@
       const header=append(overlay,'header','ve-universe-head');
       const heading=append(header,'div','');
       append(heading,'h2','',topic.title);append(heading,'span','ve-universe-status',topic.confidence);
-      const back=button(header,'← Return to globe',close);
+      heading.setAttribute('tabindex','-1');
       const layout=append(overlay,'div','ve-universe-layout');
       const visual=append(layout,'div','');
       const figure=append(visual,'figure','ve-universe-figure');
@@ -150,7 +150,7 @@
       append(copy,'h3','','What is still unknown?');append(copy,'p','',topic.unknown);
       append(copy,'h3','','Scientific sources');const ul=append(copy,'ul','ve-universe-source-list');topic.sources.forEach(([label,url])=>link(append(ul,'li',''),label,url));
       if(first&&typeof opts.onOpen==='function')opts.onOpen(topic.id);
-      if(typeof back.focus==='function')back.focus();
+      if(typeof heading.focus==='function')heading.focus();
       return true;
     }
     for(const group of ['Cosmology','Black holes','Gravity','Stars & galaxies','Life beyond Earth']){
