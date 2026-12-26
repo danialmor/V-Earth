@@ -73,7 +73,7 @@ function mount({panel,viewport,onClose=()=>{},fetcher=(...a)=>globalThis.fetch(.
  function sourceName(id){return SOURCES.find(s=>s.id===id)?.label||id}
  function buildControls(parent,wide){
   let h=e('div',undefined,'display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between');h.append(e(wide?'h1':'strong','Space News','margin:0'),button('Refresh',refresh));
-  if(!wide)h.append(button('Browse in main view',showLanding));else h.append(button('← Back to globe',closeAll));parent.append(h);
+  if(!wide)h.append(button('Browse in main view',showLanding));parent.append(h);
   let filters=e('div',undefined,'display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-width:0');let label=e('label',undefined,'display:flex;align-items:center;min-height:44px;gap:8px');let cb=e('input');cb.type='checkbox';cb.checked=include;cb.addEventListener('change',()=>{include=cb.checked;render()});label.append(cb,e('span','Include news without images'));let sel=e('select',undefined,'max-width:100%;min-height:44px');sel.setAttribute('aria-label','Filter by agency');for(let s of [{id:'all',label:'All sources'},...SOURCES]){let opt=e('option',s.label);opt.value=s.id;sel.append(opt)}sel.value=selected;sel.addEventListener('change',()=>{selected=sel.value;render()});filters.append(label,sel);parent.append(filters);
   let status=e('p',undefined,'font-size:12px;line-height:1.55;margin:0');status.setAttribute('role','status');let list=e('div',undefined,wide?'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;min-width:0':'display:grid;gap:12px;min-width:0');
   parent.append(status,list);
