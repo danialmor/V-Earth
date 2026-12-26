@@ -344,19 +344,19 @@ function updateWacDetail(m){
  const signature=plan.level+':'+plan.tiles.map(t=>t.key).sort().join(',');
  if(signature===detailSignature)return;
  stopWacDetail(false);detailSignature=signature;
- const missing=plan.tiles.filter(t=>!detailCache.has(t.key));let loaded=plan.tiles.length-missing.length;
- const update=()=>{detailText=plan.tiles.length?(nac?'NAC local L'+plan.level+' · ~'+nominalMeters(plan.level).toFixed(2)+' m/px nominal':'WAC regional L'+plan.level)+' · '+loaded+'/'+plan.tiles.length+' tiles · '+(nac?'dark = no data':'overview where unavailable'):(nac?'Outside sampled NAC coverage · Reset to return':'');readout()};
+ const missing=plan.tiles.filter(t=>!detailCache.has(t.key));let loaded=plan.tiles.length-missing.length,loading=missing.length>0;
+ const update=()=>{detailText=plan.tiles.length?(nac?'NAC local L'+plan.level+' · ~'+nominalMeters(plan.level).toFixed(2)+' m/px nominal':'WAC regional L'+plan.level)+' · '+loaded+'/'+plan.tiles.length+' tiles'+(loading?' · loading':'')+' · '+(nac?'dark = no data':'overview where unavailable'):(nac?'Outside sampled NAC coverage · Reset to return':'');readout()};
  update();if(!missing.length)return;
  const epoch=detailEpoch,controller=new AbortController();detailAbort=controller;let index=0;
- boundedAttempt(controller.signal,14000,async signal=>{
+ boundedAttempt(controller.signal,60000,async signal=>{
   async function worker(){while(!signal.aborted&&index<missing.length){const tile=missing[index++];try{
-   const data=await boundedAttempt(signal,7000,s=>fetchWacTile(tile,s));
+   const data=await boundedAttempt(signal,20000,s=>fetchWacTile(tile,s));
    if(epoch!==detailEpoch||signal.aborted||!regionalSource(currentSource?.id))return;
    detailCache.delete(tile.key);detailCache.set(tile.key,data);while(detailCache.size>24)detailCache.delete(detailCache.keys().next().value);
    ++loaded;update();request()
   }catch(err){if(signal.aborted)return}}}
   await Promise.all(Array.from({length:Math.min(4,missing.length)},worker))
- }).catch(()=>{}).finally(()=>{if(epoch!==detailEpoch)return;detailAbort=null;update();if(loaded<plan.tiles.length){detailText+=' · Retry for missing tiles';readout()}})
+ }).catch(()=>{}).finally(()=>{if(epoch!==detailEpoch)return;detailAbort=null;loading=false;update();if(loaded<plan.tiles.length){detailText+=' · Retry for missing tiles';readout()}})
 }
 function reset(){if(currentSource?.id==='nac-apollo17')Object.assign(view,nacHome);else{view.lon=view.lat=0;view.zoom=1}request()}
 function zoom(f){view.zoom=nextZoom(view.zoom,f,regionalMaxZoom(currentSource?.id));request(true)}
