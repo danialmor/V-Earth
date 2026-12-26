@@ -1,6 +1,7 @@
 /* Separate spherical planetary viewer. No Earth geometry, storage or map provider is used. */
 (function(){
 'use strict';
+const extra=typeof module==='object'&&module.exports?require('./planetary-extra-catalog.js'):globalThis.VEarthPlanetaryExtra;
 const bodies={
 moon:{name:'Moon',radius:1737.4,url:'https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/lroc_color_2k.jpg',source:'https://science.nasa.gov/svs/cgi-moon-kit/',credit:'NASA Scientific Visualization Studio · LRO LROC / LOLA · December 2025 color mosaic · 2048 × 1024',note:'Visual color mosaic centered on 0° longitude; polar coverage filled using lower-resolution laser albedo. Spherical reference only, not a terrain or survey model.',geo:true},
 mars:{name:'Mars',radius:3389.5,url:'https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004400/a004436/mars_cyl_topo2.jpg',source:'https://svs.gsfc.nasa.gov/4436/',credit:'NASA Scientific Visualization Studio · Mars Global Surveyor MOLA · cylindrical elevation map',note:'False-color elevation texture, not optical natural color; spherical mean radius. Texture orientation is approximate and no geographic coordinates are asserted. No 3D terrain.',geo:false}};
@@ -308,6 +309,7 @@ function wacPixel(cache,level,lon,lat,availableLevels=null){
  for(let z=level;z>=2;z--){if(availableLevels&&!availableLevels.has(z))continue;const cols=2**(z+1),rows=2**z,u=((lon+180)%360+360)%360/360*cols,v=clamp((90-lat)/180*rows,0,rows-1e-9),x=Math.floor(u),y=Math.floor(v),data=cache.get(z+'/'+y+'/'+x);if(data)return [data,(Math.floor((v-y)*256)*256+Math.floor((u-x)*256))*4]}
  return null
 }
+if(extra){Object.assign(bodies,extra.bodies);Object.assign(sources,extra.sources);Object.assign(bodyInfo,extra.bodyInfo)}
 if(typeof module==='object'&&module.exports){module.exports={pointAt,wrap,bodies,renderMetrics,pinchRatio,nextZoom,sources,tileUrls,bodyInfo,roverCards,lunarRoverRows,lunarRoverCards,galleryUrl,normalizePhotos,galleryTypes,classifyCamera,filterGalleryRows,cameraSearchGroups,parsePhotoHighlights,marsPhotojournal,boundedAttempt,validImageBytes,wacOverview,sourceOverview,snapshotDefinition,loadImage,textureWidth,trimTextureCache,wacTileAt,wacTileUrl,wacPlan,wacPixel,nacBounds,nacHome,inNacBounds,nacTileUrl,nacPlan,regionalSource,regionalMaxZoom,nominalMeters};return}
 const dlg=$('planetaryDialog'),canvas=$('planetaryCanvas'),selector=$('bodySelector'),panel=$('planetaryPanel'),ctx=canvas.getContext('2d',{alpha:false});
 dlg.open=false;const disabledBefore=new Map(),inertBefore=new Map();
@@ -379,19 +381,22 @@ function textureWidth(def,w){return Math.min(w,def.maxWidth===4096?4096:2048)}
 function trimTextureCache(cache){let total=0;for(const x of cache.values())total+=x.data.data.byteLength;while(cache.size>3||total>40*1024*1024){const key=cache.keys().next().value,x=cache.get(key);total-=x.data.data.byteLength;cache.delete(key)}}
 // Every Trek dataset has an independently identified level-0 mosaic.
 function sourceOverview(def){
+ if(def.fallbackUrl)return {...def,tiles:undefined,url:def.fallbackUrl,local:true,credit:def.credit+' · hosted source overview (512 × 256)',note:def.note+' Same-product verified hosted overview; live source may be unavailable.'};
  if(def.tiles)return {...def,tiles:def.tiles.replace('/1/{y}/{x}.','/0/{y}/{x}.'),cols:2,rows:1,credit:def.credit+' · official level-0 (512 × 256)',note:def.note+' Same dataset lower-resolution overview.'};
  const url=sourceSnapshotUrls[def.id];if(!url)return null;
  return {...def,url,maxWidth:512,credit:def.credit+' · official 512 × 256 preview',note:def.note+' Same product NASA preview; not full resolution.'};
 }
 function wacOverview(def){return def.id==='wac-gray'?sourceOverview(def):null}
 function snapshotDefinition(def){
+ if(def.fallbackUrl)return sourceOverview(def);
  const fallback=sourceOverview(def);if(!fallback)return null;
  return {...fallback,credit:def.credit+' · hosted source overview (512 × 256)',note:def.note+' Same dataset, 512 × 256 snapshot retrieved 27 December 2026 UTC (WAC: 26 December UTC), delivered by V-Earth. Not a substitute map or full resolution.'};
 }
 async function loadImage(url,signal){
- const r=await fetch(url,{signal,mode:'cors',credentials:'omit',cache:'default',redirect:'follow'});
+ const local=Object.values(extra?.localPreviews||{}).includes(url),resolved=local?new URL(url,document.baseURI).href:url;
+ const r=await fetch(resolved,{signal,mode:'cors',credentials:'omit',cache:'default',redirect:local?'error':'follow'});
  if(!r.ok)throw Error('Source HTTP '+r.status);
- if(!['https://trek.nasa.gov','https://assets.science.nasa.gov'].includes(new URL(r.url||url).origin))throw Error('Unexpected image host');
+ if(local?new URL(r.url||resolved).href!==resolved:!['https://trek.nasa.gov','https://assets.science.nasa.gov'].includes(new URL(r.url||resolved).origin))throw Error('Unexpected image host');
  const blob=await r.blob();if(blob.size<8||blob.size>16000000)throw Error('Unexpected image size');
  if(!validImageBytes(new Uint8Array(await blob.slice(0,8).arrayBuffer())))throw Error('Invalid image data');
  return decodeImage(blob,signal)
@@ -441,7 +446,7 @@ async function loadTexture(def,signal,onFallback,retry=false){
  const fallback=sourceOverview(def),snapshot=snapshotDefinition(def);
  let preview=cached?.overview?cached:null;
  // Hosted preview first, then upgrade to live; each step has its own hard deadline.
- if(!preview&&snapshot){try{const data=await boundedAttempt(signal,3500,s=>composeSourceMirror(snapshot,s));preview={data,actual:snapshot,overview:true}}catch(err){if(signal.aborted)throw err}}
+ if(!preview&&snapshot){try{const data=await boundedAttempt(signal,3500,s=>def.fallbackUrl?composeTexture(snapshot,s):composeSourceMirror(snapshot,s));preview={data,actual:snapshot,overview:true}}catch(err){if(signal.aborted)throw err}}
  if(preview){onFallback?.('preview',preview)}
  let result;
  try{const data=await boundedAttempt(signal,def.tiles?10000:18000,s=>composeTexture(def,s));result={data,actual:def,overview:false}}
@@ -465,10 +470,10 @@ async function selectSource(id,initial=false,retry=false){
  try{if(!ctx)throw Error('Canvas unavailable');const result=await loadTexture(def,abort.signal,(stage,preview)=>{
   if(t!==token||!dlg.open||bodyKey!==key)return;
   if(preview){texture=preview.data;currentSource=preview.actual;chosenByBody[key]=id;showSourceMetadata(preview.actual);canvas.hidden=false;request()}
-  $('planetaryStatus').textContent=stage==='preview'?'Source overview shown · checking higher-resolution '+def.label+'…':'Primary source unavailable; loading official overview…';
+  $('planetaryStatus').textContent=stage==='preview'?def.fallbackUrl?'Hosted overview shown · checking official online source…':'Source overview shown · checking higher-resolution '+def.label+'…':'Primary source unavailable; loading official overview…';
  },retry);
   if(t!==token||!dlg.open||bodyKey!==key)return;const changed=texture!==result.data;texture=result.data;currentSource=result.actual;chosenByBody[key]=id;showSourceMetadata(result.actual);canvas.hidden=false;
-  $('planetaryStatus').hidden=!result.overview;if(result.overview){failedSource=id;$('planetaryStatus').textContent='Source overview shown. Higher-resolution '+def.label+' unavailable; Retry to upgrade.'}
+  $('planetaryStatus').hidden=!result.overview;if(result.overview){failedSource=id;$('planetaryStatus').textContent=def.fallbackUrl?'Hosted source overview shown. Official online overview unavailable; Retry to reconnect.':'Source overview shown. Higher-resolution '+def.label+' unavailable; Retry to upgrade.'}
   if(changed)request()
 
  }catch(e){if(t!==token||bodyKey!==key||!dlg.open)return;failedSource=id;
@@ -492,8 +497,8 @@ function roverRows(list,rows,cards){
  })
 }
 function renderInfo(){
- const info=bodyInfo[bodyKey];$('planetaryInfoTitle').textContent=body.name+' · Info';$('planetaryInfoFacts').textContent='Reference radius '+body.radius.toLocaleString('en-US')+' km. '+info.facts;$('planetaryInfoSource').href=info.factsUrl;
- $('planetaryRoversSection').hidden=false;$('planetaryRoverHeading').textContent=bodyKey==='moon'?'Selected lunar surface robots':'Martian surface rovers';$('planetaryRoverCount').textContent=bodyKey==='moon'?'Selected documented successful robotic mobility missions. Not an exhaustive count; excludes human-driven Apollo vehicles. Status is dated and based on linked agency records.':info.roverText;roverRows($('planetaryRovers'),bodyKey==='moon'?lunarRoverRows:info.rovers,bodyKey==='moon'?lunarRoverCards:roverCards);missionRows($('planetaryMissions'),info.milestones);missionRows($('planetaryFailures'),info.failures)
+ const info=bodyInfo[bodyKey];$('planetaryInfoTitle').textContent=body.name+' · Info';$('planetaryInfoFacts').textContent=(body.classification?body.classification+' · ':'')+'Reference radius '+body.radius.toLocaleString('en-US')+' km. '+info.facts;$('planetaryInfoSource').href=info.factsUrl;
+ $('planetaryRoversSection').hidden=!(bodyKey==='moon'||bodyKey==='mars');if(bodyKey==='moon'||bodyKey==='mars'){$('planetaryRoverHeading').textContent=bodyKey==='moon'?'Selected lunar surface robots':'Martian surface rovers';$('planetaryRoverCount').textContent=bodyKey==='moon'?'Selected documented successful robotic mobility missions. Not an exhaustive count; excludes human-driven Apollo vehicles. Status is dated and based on linked agency records.':info.roverText;roverRows($('planetaryRovers'),bodyKey==='moon'?lunarRoverRows:info.rovers,bodyKey==='moon'?lunarRoverCards:roverCards)}else{$('planetaryRovers').replaceChildren();$('planetaryRoverCount').textContent=''}missionRows($('planetaryMissions'),info.milestones);missionRows($('planetaryFailures'),info.failures);$('planetaryFailures').parentElement.hidden=!info.failures.length
 }
 let galleryPage=0,galleryToken=0,galleryAbort=null,galleryTimer=0,galleryRows=[],galleryCategory='mars2020',galleryType='all',galleryTotal=null,galleryRawCount=0,highlightToken=0,highlightAbort=null,highlightLast=0,highlightRows=[];
 function clearPhoto(){const v=$('planetaryPhotoViewport');v.hidden=true;$('planetaryPhotoImage').removeAttribute('src');$('planetaryPhotoImage').hidden=false}
@@ -526,7 +531,7 @@ function setPlanetPanel(mode){
 const panelAriaBefore=new Map();
 async function open(key){
  if(!bodies[key])return;
- stopGallery();detailWanted=false;savedGlobalView=null;stopWacDetail(true);sourceAbort?.abort();failedSource=null;++token;body=bodies[key];bodyKey=key;texture=null;currentSource=null;reset();$('planetaryTitle').textContent=body.name+' · planetary globe';$('planetaryFacts').textContent='Reference radius '+body.radius.toLocaleString('en-US')+' km';$('planetaryCredit').textContent='';$('planetaryCredit').removeAttribute('href');$('planetaryNote').textContent='';$('planetaryStatus').hidden=false;canvas.hidden=true;
+ stopGallery();detailWanted=false;savedGlobalView=null;stopWacDetail(true);sourceAbort?.abort();failedSource=null;++token;body=bodies[key];bodyKey=key;texture=null;currentSource=null;reset();$('planetaryTitle').textContent=body.name+' · planetary globe';$('planetaryFacts').textContent=(body.classification?body.classification+' · ':'')+'Reference radius '+body.radius.toLocaleString('en-US')+' km';$('planetaryCredit').textContent='';$('planetaryCredit').removeAttribute('href');$('planetaryNote').textContent='';$('planetaryStatus').hidden=false;canvas.hidden=true;
  if(!dlg.open){
   dlg.open=true;dlg.hidden=false;panel.hidden=false;document.documentElement.classList.add('planetary-active');
   for(const el of document.querySelectorAll('.panel-tabs button, #export, #import')){disabledBefore.set(el,el.disabled);el.disabled=!(el.id==='mapPanelToggle'||el.id==='infoPanelToggle'||el.id==='planetaryGalleryToggle'||el.id==='universePanelToggle'||el.id==='nasaNewsPanelToggle'||el.id==='spaceNewsPanelToggle')}
@@ -534,7 +539,7 @@ async function open(key){
   for(const el of [...document.querySelectorAll('main > :not(#planetaryDialog):not(#globalUniverseViewport):not(#globalNewsViewport):not(#globalSpaceNewsViewport)'),...document.querySelectorAll('#sideDock aside:not(#planetaryPanel):not(#planetaryInfoPanel):not(#planetaryGalleryPanel):not(#universePanel):not(#nasaNewsPanel):not(#spaceNewsPanel)')]){inertBefore.set(el,el.inert);el.inert=true}
   setPlanetPanel('map');
  }
- $('planetaryGalleryToggle').hidden=key!=='mars';if(document.documentElement.dataset.planetPanel==='gallery')setPlanetPanel('map');
+ $('planetaryGalleryToggle').hidden=key!=='mars';$('planetaryGalleryToggle').disabled=key!=='mars';if(document.documentElement.dataset.planetPanel==='gallery')setPlanetPanel('map');
  $('planetaryBody').value=key;selector.value=key;
  const pick=$('planetarySource');pick.replaceChildren();for(const def of sources[key]){const opt=document.createElement('option');opt.value=def.id;opt.textContent=def.label;pick.append(opt)}
  const first=chosenByBody[key]||sources[key][0].id;pick.value=first;renderInfo();await selectSource(first,true)
