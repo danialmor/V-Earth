@@ -23,11 +23,12 @@ function show(name){
  d.button.classList.add('global-tab-selected');d.panel.hidden=false;d.viewport.hidden=false;doc.documentElement.classList.add('global-tab-open');doc.documentElement.dataset.globalTab=name;
  if(name==='universe'){if(!d.instance&&window.VEarthUniverse)d.instance=window.VEarthUniverse.mount({viewport:d.viewport,panel:d.mount,onClose:()=>{if(current==='universe'&&!opening)close()}});
   if(!d.instance)d.mount.textContent='Universe unavailable. Refresh to retry.';else{opening=true;const first=window.VEarthUniverse.catalog()[0]?.id;if(first)d.instance.open(first);opening=false}}
- else{try{if(!d.instance&&window.VEarthNasaNews){d.instance=window.VEarthNasaNews.mount({viewport:d.viewport,panel:d.mount,onClose:()=>{}});$('nasaNewsInitialFallback')?.remove()}if(d.instance)d.instance.activate();else{const f=$('nasaNewsInitialFallback');if(f)f.querySelector('p').textContent='NASA News module unavailable. Refresh the application or open NASA directly.'}}catch(e){const f=$('nasaNewsInitialFallback');if(f)f.querySelector('p').textContent='NASA News could not initialize. Refresh the application or open NASA directly.';console.warn('NASA News failed to initialize',e)}}
+ else{try{if(!d.instance&&window.VEarthNasaNews){d.instance=window.VEarthNasaNews.mount({viewport:d.viewport,panel:d.mount,onClose:()=>{}});}if(d.instance){d.instance.activate();$('nasaNewsInitialFallback')?.remove();$('nasaNewsViewportFallback')?.remove()}else{for(const id of ['nasaNewsInitialFallback','nasaNewsViewportFallback']){const f=$(id);if(f)f.querySelector('p').textContent='NASA News module unavailable. Refresh the application or open NASA directly.'}}}catch(e){for(const id of ['nasaNewsInitialFallback','nasaNewsViewportFallback']){const f=$(id);if(f)f.querySelector('p').textContent='NASA News could not initialize. Refresh the application or open NASA directly.'}console.warn('NASA News failed to initialize',e)}}
  resize();return true
 }
 for(const [name,d] of Object.entries(defs)){d.button.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();show(name)});d.back.addEventListener('click',close);}
 nav.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&current&&!Object.values(defs).some(d=>d.button===b))close()},true);
 $('bodySelector').addEventListener('change',close,true);$('planetaryBody').addEventListener('change',close,true);
+$('nasaNewsViewportBack')?.addEventListener('click',close);
 window.VEarthGlobalTabs={show,close,getCurrent:()=>current};
 })();
