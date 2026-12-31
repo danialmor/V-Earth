@@ -443,7 +443,7 @@ function wacOverview(def){return def.id==='wac-gray'?sourceOverview(def):null}
 function snapshotDefinition(def){
  if(def.fallbackUrl)return sourceOverview(def);
  const fallback=sourceOverview(def);if(!fallback)return null;
- return {...fallback,credit:def.credit+' · hosted source overview (512 × 256)',note:def.note+' Same dataset, 512 × 256 snapshot retrieved 27 December 2026 UTC (WAC: 26 December UTC), delivered by V-Earth. Not a substitute map or full resolution.'};
+ return {...fallback,credit:def.credit+' · hosted source overview (512 × 256)',note:def.note+' Same dataset, 512 × 256 snapshot retrieved 27 December 2026 UTC (WAC: 26 December UTC), delivered by V-Galaxy. Not a substitute map or full resolution.'};
 }
 async function loadImage(url,signal){
  const local=isNacHostedPath(url)||Object.values(extra?.localPreviews||{}).includes(url),resolved=local?new URL(url,document.baseURI).href:url;
