@@ -1,6 +1,10 @@
-# VERTEX Earth
+# V-Galaxy
 
-Interactive 3D globe for geometric drawing and exploration. No account or API key is required.
+Interactive 3D globe for geometric drawing, planetary exploration and space science. No account or API key is required.
+
+**Live:** https://danialmor.github.io/V-Galaxy/
+
+Formerly V-Earth. The project has permanent VERTEX identity 12; its existing browser storage keys, JSON workspace schema, and import compatibility are unchanged. GitHub Pages uses the same `danialmor.github.io` origin, so existing browser storage stays available in the same browser profile. Update bookmarks or reinstall the web app if it still points at the former URL. Export a JSON backup before clearing browser storage.
 
 ## Run
 
